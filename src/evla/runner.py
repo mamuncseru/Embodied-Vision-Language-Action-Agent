@@ -73,6 +73,7 @@ class SubgoalLog:
     last_event: str
     steps: int
     failure: str | None = None
+    recoveries: int = 0
 
 
 @dataclass
@@ -137,13 +138,14 @@ class Runner:
 
     def __init__(self, perception, planner, ledger: CallLedger | None = None,
                  max_replans: int = 3, score_perception: bool = True,
-                 log_steps: bool = True):
+                 log_steps: bool = True, grasp_recovery: bool = True):
         self.perception = perception
         self.planner = planner
         self.ledger = ledger if ledger is not None else CallLedger()
         self.max_replans = max_replans
         self.score_perception = score_perception
         self.log_steps = log_steps
+        self.grasp_recovery = grasp_recovery
 
     # -- failure detection, from observable signals only -------------------
 
@@ -212,14 +214,14 @@ class Runner:
             failure_reason = None
             for subgoal in plan:
                 holding_before = env.scene.gripper.holding is not None
-                status, last_event, used, obs = self._execute(
+                status, last_event, used, obs, n_rec = self._execute(
                     env, subgoal, obs, step_logs)
                 holding_after = env.scene.gripper.holding is not None
 
                 reason = self._judge(subgoal, status, last_event,
                                      holding_before, holding_after)
                 log.subgoals.append(SubgoalLog(subgoal.to_dict(), status,
-                                               last_event, used, reason))
+                                               last_event, used, reason, n_rec))
                 if reason:
                     log.failure = failure_reason = reason
                     break
@@ -254,12 +256,12 @@ class Runner:
     def _execute(self, env: TabletopEnv, subgoal: Subgoal, obs,
                  step_logs: list[StepLog]):
         """Run one subgoal's controller against the environment."""
-        ctrl = SkillController(subgoal)
+        ctrl = SkillController(subgoal, recovery=self.grasp_recovery)
         used, last_event = 0, "ok"
         while True:
             action = ctrl.next_action(obs)
             if action is None:
-                return ctrl.status, last_event, used, obs
+                return ctrl.status, last_event, used, obs, ctrl.n_recoveries
             res = env.step(action)
             obs, last_event, used = res.obs, res.event, used + 1
             if self.log_steps:
@@ -270,7 +272,7 @@ class Runner:
                 ))
             if res.done:
                 status = "complete" if ctrl.status == "running" else ctrl.status
-                return status, last_event, used, obs
+                return status, last_event, used, obs, ctrl.n_recoveries
 
 
 def write_jsonl(results: list[EpisodeResult], path: str | pathlib.Path,

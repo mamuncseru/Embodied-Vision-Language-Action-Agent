@@ -40,6 +40,30 @@ GRASP_OFFSET_Z = 0.015
 # Slots within a tray, so two objects bound for the same tray do not stack.
 TRAY_SLOTS = (np.array([-0.035, 0.0]), np.array([0.035, 0.0]))
 
+# Offsets tried, in order, after a grasp closes on nothing. The first ring sits
+# just outside the 30mm grasp tolerance and the second further out, so the
+# search covers the annulus where a mislocalised object actually is: an error
+# small enough to be inside the tolerance would not have missed in the first
+# place.
+#
+# This exists because of a Phase 0 finding. Perception here is deterministic, so
+# re-perceiving an unchanged scene returns the same estimate and the grasp
+# misses in exactly the same spot -- replanning alone can never fix a
+# localisation error, it just burns the budget converging on nothing. Real
+# manipulators solve this with a local search or force feedback.
+#
+# It is bounded and it is an ablation (`SkillController(recovery=False)`), so
+# the report can say what closed-loop recovery buys rather than folding it
+# silently into the headline success rate.
+_R1, _R2 = 0.030, 0.052
+GRASP_RECOVERY_OFFSETS = (
+    np.array([_R1, 0.0]), np.array([-_R1, 0.0]),
+    np.array([0.0, _R1]), np.array([0.0, -_R1]),
+    np.array([_R2 * 0.707, _R2 * 0.707]), np.array([-_R2 * 0.707, -_R2 * 0.707]),
+    np.array([_R2 * 0.707, -_R2 * 0.707]), np.array([-_R2 * 0.707, _R2 * 0.707]),
+)
+DEFAULT_RECOVERY_ATTEMPTS = 4
+
 
 @dataclass
 class Subgoal:
@@ -92,14 +116,22 @@ class SkillController:
     subgoal: Subgoal
     phase: str = "lift"
     steps: int = 0
-    max_steps: int = 60
+    max_steps: int = 90
     status: Status = "running"
+    recovery: bool = True
+    recovery_attempts: int = DEFAULT_RECOVERY_ATTEMPTS
     _travel_z: float = 0.0
     _collisions: int = 0
+    _recoveries: int = 0
     log: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self._travel_z = float(self.subgoal.travel_z)
+
+    @property
+    def n_recoveries(self) -> int:
+        """How many local-search retries this skill used. Reported, not hidden."""
+        return self._recoveries
 
     # -- geometry ----------------------------------------------------------
 
@@ -108,6 +140,9 @@ class SkillController:
         xy = self.subgoal.target_xy.copy()
         if self.subgoal.kind == "place_in":
             xy = xy + TRAY_SLOTS[self.subgoal.slot % len(TRAY_SLOTS)]
+        if self._recoveries > 0:
+            xy = xy + GRASP_RECOVERY_OFFSETS[
+                (self._recoveries - 1) % len(GRASP_RECOVERY_OFFSETS)]
         return xy
 
     def _work_z(self) -> float:
@@ -166,6 +201,17 @@ class SkillController:
             self.phase = "retreat"
             return Action.grasp() if self.subgoal.kind == "pick" else Action.release()
 
+        # The grasp closed on nothing. Lift clear and try the next point on the
+        # search pattern, rather than reporting failure to a replanner that
+        # would only re-derive the same target.
+        if (self.phase == "retreat" and self.subgoal.kind == "pick"
+                and obs.event == "grasp_missed" and self.recovery
+                and self._recoveries < self.recovery_attempts):
+            self._recoveries += 1
+            self.log.append(f"grasp missed; local search attempt {self._recoveries}")
+            self.phase = "lift"
+            return Action.move_z(min(MAX_DZ, max(0.01, self._travel_z - g[2])))
+
         if self.phase == "retreat":
             if g[2] < self._travel_z - Z_TOL:
                 return Action.move_z(min(MAX_DZ, self._travel_z - g[2]))
@@ -176,14 +222,14 @@ class SkillController:
         return None
 
 
-def run_subgoal(env, subgoal: Subgoal, max_steps: int = 60):
+def run_subgoal(env, subgoal: Subgoal, max_steps: int = 90, recovery: bool = True):
     """Execute one subgoal to completion. Returns (status, last_event, n_steps).
 
     Used by the oracle solvability probe and by the runner. The runner also
     inspects `last_event`, because "the skill completed" and "the grasp
     actually worked" are different claims.
     """
-    ctrl = SkillController(subgoal, max_steps=max_steps)
+    ctrl = SkillController(subgoal, max_steps=max_steps, recovery=recovery)
     obs = env.observe()
     used, last_event = 0, "ok"
     while True:
