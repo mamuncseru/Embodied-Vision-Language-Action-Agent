@@ -31,7 +31,9 @@ that is the deliverable.
 | Vision model | `Qwen2.5-VL-7B-Instruct`, chosen by Phase 0 measurement against `Qwen2.5-VL-3B` and a cv2 baseline | If no VLM parses these scenes above the classical-CV floor, the premise is falsified on day one. Better to learn that first |
 | Planner LLM | `Qwen2.5-7B-Instruct`, separate from the VLM | Decoupling is what makes attribution possible at all. A monolithic VLA is run as an *ablation*, not the headline |
 | Backends | Mock-first (deterministic, offline) behind one interface, real `hf` backend, `anthropic` stubbed | No API key on this host, and tests must run with no GPU and no network |
-| Action space | Bounded low-level deltas + gripper toggle, **not** symbolic `pick(red_block)` | Symbolic actions hide the failure mode that matters most: a mislocalized percept produces a grasp that misses by 2cm. That must be able to happen |
+| Action space | Bounded low-level deltas + gripper toggle, **not** symbolic `pick(red_block)` | Symbolic actions hide the failure mode that matters most: a mislocalized percept produces a grasp that misses. That must be able to happen |
+| Grasp tolerance | **30mm, set by measurement** (Phase 0) | At the 20mm first guess, the *geometric ceiling* — perfect detection through the real 2D→3D pipeline — was only 94.7% per grasp, which compounds to a 65% ceiling on an 8-grasp `sort` episode. The benchmark would have been measuring its own calibration pipeline |
+| Object localisation | VLM emits **2D boxes**; geometry un-projects them onto the table plane | Boxes are what VLMs are trained to produce and can be checked against the image. Metric table coordinates are something the model cannot know — it was never told where the origin is — so asking for them invites confident nonsense |
 | Attribution | **Counterfactual replay**, not an LLM judge | An LLM asked "was this a perception error?" produces a plausible narrative, not a measurement. See "The attribution contract" |
 | Determinism | Env fully deterministic given a seed; sampling temperature fixed and logged | A stochastic sim would confound "the agent misjudged" with "the world rolled badly" — exactly the distinction being measured |
 | Accounting | Every VLM and LLM call charged to one shared `CallLedger` | A method that self-reports its own cost flatters itself |
@@ -225,9 +227,34 @@ number is reported with a CI, `--n-episodes` is a flag, and a 100-episode run
 20-episode result is the deliverable; the wider run is there so the reader can
 see which conclusions actually survive.
 
+## The fourth arm: the geometric ceiling
+
+Alongside oracle perception there is a third reference point that turned out to
+matter more than expected: **perfect detection run through the real geometry**.
+
+Recovering a table position from a 2D box means un-projecting a ray onto the
+table plane. But a box's bottom edge is the object's *near* edge, not its
+centre, so the naive reading is biased away from the camera — 21.7mm on this
+camera, measured. `bbox_to_table_xy` corrects it using observables only (box
+width plus depth gives metric half-width), bringing mean error to 9.9mm.
+
+What is left is irreducible without a better detector *representation*, and it
+is not the vision model's fault. Charging it to the model would overstate what
+a better model could buy, so it gets its own arm and its own number.
+
 ## Known limitations
 
 *(Written from results, not hopes. Populated as phases land.)*
+
+- **The 2D→3D pipeline has a floor of ~10mm mean position error** even with
+  perfect detection, because a bounding box does not determine an object's
+  centre. Reported as the `geometric_ceiling` arm throughout, so model error
+  and pipeline error stay separable.
+- **Kinematic grasping, no contact physics.** Deliberate — see above — but it
+  means results transfer to real manipulation less directly than a MuJoCo study
+  would.
+- **Objects are axis-aligned and never topple.** Orientation estimation, a real
+  perception problem, is entirely absent from this benchmark.
 
 ## Layout
 

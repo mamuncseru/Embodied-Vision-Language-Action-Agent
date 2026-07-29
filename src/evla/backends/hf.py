@@ -12,6 +12,7 @@ counterfactual replay that the attribution engine depends on.
 
 from __future__ import annotations
 
+import os
 import time
 
 from PIL import Image
@@ -20,6 +21,29 @@ from evla.ledger import CallLedger
 
 DEFAULT_VLM = "Qwen/Qwen2.5-VL-7B-Instruct"
 DEFAULT_LLM = "Qwen/Qwen2.5-7B-Instruct"
+
+
+def resolve_model_path(model_id: str) -> str:
+    """Map a hub repo id onto its local snapshot directory when one exists.
+
+    The gpu nodes have no route to the internet, so runs there set
+    HF_HUB_OFFLINE. That alone is not enough: transformers' tokenizer loader
+    calls `model_info()` unconditionally to decide whether to apply a
+    Mistral-specific regex patch, and under offline mode that raises rather
+    than degrading gracefully — a cached model fails to load with a network
+    error. Handing `from_pretrained` a filesystem path short-circuits the
+    lookup before it happens.
+
+    Falls back to the original id if nothing is cached, so behaviour on a
+    networked machine is unchanged.
+    """
+    if os.path.isdir(model_id):
+        return model_id
+    try:
+        from huggingface_hub import snapshot_download
+        return snapshot_download(model_id, local_files_only=True)
+    except Exception:
+        return model_id
 
 
 class HFBackend:
@@ -50,9 +74,10 @@ class HFBackend:
         import torch  # noqa: F401
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
-        self._vlm_proc = AutoProcessor.from_pretrained(self.vlm_model)
+        path = resolve_model_path(self.vlm_model)
+        self._vlm_proc = AutoProcessor.from_pretrained(path)
         self._vlm = AutoModelForImageTextToText.from_pretrained(
-            self.vlm_model, dtype=self._torch_dtype(), device_map=self.device_map,
+            path, dtype=self._torch_dtype(), device_map=self.device_map,
         )
         self._vlm.eval()
 
@@ -61,9 +86,10 @@ class HFBackend:
             return
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        self._llm_tok = AutoTokenizer.from_pretrained(self.llm_model)
+        path = resolve_model_path(self.llm_model)
+        self._llm_tok = AutoTokenizer.from_pretrained(path)
         self._llm = AutoModelForCausalLM.from_pretrained(
-            self.llm_model, dtype=self._torch_dtype(), device_map=self.device_map,
+            path, dtype=self._torch_dtype(), device_map=self.device_map,
         )
         self._llm.eval()
 
