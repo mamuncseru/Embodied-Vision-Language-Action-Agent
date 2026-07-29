@@ -75,7 +75,13 @@ class HFBackend:
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
         path = resolve_model_path(self.vlm_model)
-        self._vlm_proc = AutoProcessor.from_pretrained(path)
+        # use_fast=False is required here, not a preference. transformers 4.57's
+        # fast image processor calls torch.compiler.is_compiling(), which does
+        # not exist before torch 2.3, and this host has 2.2.2. The slow
+        # processor takes a different code path and works. Revisit if torch is
+        # upgraded -- the fast path is meaningfully quicker on large batches,
+        # though at one frame per call it makes little difference.
+        self._vlm_proc = AutoProcessor.from_pretrained(path, use_fast=False)
         self._vlm = AutoModelForImageTextToText.from_pretrained(
             path, dtype=self._torch_dtype(), device_map=self.device_map,
         )

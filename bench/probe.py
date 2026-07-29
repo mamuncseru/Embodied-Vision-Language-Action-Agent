@@ -40,7 +40,7 @@ from evla.ledger import CallLedger                                    # noqa: E4
 from evla.perception.cv_baseline import CVPerception                  # noqa: E402
 from evla.perception.oracle import GeometricCeilingPerception, OraclePerception  # noqa: E402
 from evla.perception.scoring import aggregate, score_percept          # noqa: E402
-from evla.sim.render import ground_truth_boxes                        # noqa: E402
+from evla.sim.render import RenderConfig, ground_truth_boxes          # noqa: E402
 from evla.sim.tabletop import TabletopEnv                             # noqa: E402
 from evla.sim.tasks import generate_episode, split_seeds              # noqa: E402
 
@@ -70,7 +70,20 @@ def box_scale_diagnostic(percept, scene, cfg) -> dict:
     }
 
 
-def build_arm(name: str, env, cfg, args, ledger):
+def make_backend(arm: str, args, ledger):
+    """Build the model handle **once per arm**, before the episode loop.
+
+    Constructing this per episode would reload 16GB of weights on every frame
+    and exhaust the GPU. Perceivers are cheap and are rebuilt per episode
+    (the oracle arms need that episode's env); the backend is not.
+    """
+    if arm != "vlm":
+        return None
+    from evla.backends.hf import HFBackend
+    return HFBackend(ledger=ledger, vlm_model=args.model)
+
+
+def build_arm(name: str, env, cfg, args, backend):
     if name == "geometric_ceiling":
         return GeometricCeilingPerception(env)
     if name == "oracle":
@@ -78,9 +91,7 @@ def build_arm(name: str, env, cfg, args, ledger):
     if name == "cv":
         return CVPerception(cfg)
     if name == "vlm":
-        from evla.backends.hf import HFBackend
         from evla.perception.vlm import VLMPerception
-        backend = HFBackend(ledger=ledger, vlm_model=args.model)
         return VLMPerception(backend, cfg, name=f"vlm:{args.model.split('/')[-1]}")
     raise ValueError(f"unknown arm {name!r}")
 
@@ -94,6 +105,11 @@ def main() -> int:
     ap.add_argument("--out", default="bench/probe_results.json")
     ap.add_argument("--dump-raw", type=int, default=3,
                     help="how many raw model replies to keep, for inspection")
+    ap.add_argument("--render-scale", type=int, default=1,
+                    help="render the frame N x larger for perception. Objects "
+                         "are only ~40px wide at scale 1, which may be why the "
+                         "model's boxes are loose. Episode *generation* stays "
+                         "at scale 1 so the seed split is unaffected.")
     args = ap.parse_args()
 
     arms = ["geometric_ceiling", "cv", "vlm"] if args.arms == "all" \
@@ -108,27 +124,53 @@ def main() -> int:
     for arm in arms:
         scores, by_tier, diagnostics = [], {}, []
         raw_samples[arm] = []
+        backend = make_backend(arm, args, ledger)
         t0 = time.time()
         n_failed_parse = 0
 
         for i, seed in enumerate(seeds):
             ep = generate_episode(seed)
-            env = TabletopEnv(ep)
+            cfg = ep.render_cfg
+            if args.render_scale > 1:
+                s = args.render_scale
+                cfg = RenderConfig(**{**vars(ep.render_cfg),
+                                      "width": ep.render_cfg.width * s,
+                                      "height": ep.render_cfg.height * s})
+            env = TabletopEnv(ep, render_cfg=cfg)
             obs = env.reset()
-            perceiver = build_arm(arm, env, ep.render_cfg, args, ledger)
+            perceiver = build_arm(arm, env, cfg, args, backend)
 
             percept = perceiver.perceive(obs.frame, ep.instruction)
-            score = score_percept(percept, env.scene, ep.render_cfg)
+            score = score_percept(percept, env.scene, cfg)
             scores.append(score)
             by_tier.setdefault(ep.tier, []).append(score)
             if percept.parse_failed:
                 n_failed_parse += 1
             if i < 3:
-                d = box_scale_diagnostic(percept, env.scene, ep.render_cfg)
+                d = box_scale_diagnostic(percept, env.scene, cfg)
                 if d:
                     diagnostics.append(d)
-            if percept.raw and len(raw_samples[arm]) < args.dump_raw:
-                raw_samples[arm].append({"seed": seed, "raw": percept.raw[:1500]})
+            if percept.raw:
+                # Cache the model's reply *and* the ground truth beside it.
+                # Inference is the expensive part; recovering a table position
+                # from a box is free. Saving both turns one GPU run into a
+                # dataset that different geometry rules can be compared on
+                # offline, instead of re-running the model to test each idea.
+                truth = ground_truth_boxes(env.scene, cfg)
+                raw_samples[arm].append({
+                    "seed": seed, "tier": ep.tier, "raw": percept.raw,
+                    "truth": [
+                        {"id": b.body_id, "bbox": list(b.bbox),
+                         "visible_fraction": round(b.visible_fraction, 3),
+                         "color": env.scene.get(b.body_id).color,
+                         "kind": env.scene.get(b.body_id).kind,
+                         "pos": [round(float(v), 4)
+                                 for v in env.scene.get(b.body_id).pos],
+                         "dims": [round(float(v), 4)
+                                  for v in env.scene.get(b.body_id).dims]}
+                        for b in truth.values()
+                    ],
+                })
 
             if arm == "vlm" and (i + 1) % 5 == 0:
                 print(f"    [{arm}] {i + 1}/{len(seeds)}  "
@@ -149,6 +191,7 @@ def main() -> int:
 
     payload = {
         "split": args.split, "n_episodes": len(seeds), "model": args.model,
+        "render_scale": args.render_scale,
         "results": results, "ledger": ledger.to_dict(), "raw_samples": raw_samples,
     }
     out = pathlib.Path(args.out)

@@ -150,7 +150,7 @@ def test_move_is_clamped_to_step_limit():
 def _oracle_rollout(ep) -> tuple[bool, int]:
     """Drive the episode using ground truth. Not an agent — a solvability probe."""
     from evla.control.skills import run_subgoal
-    from evla.planner.scripted import oracle_subgoals
+    from evla.planner.oracle_probe import oracle_subgoals
 
     env = TabletopEnv(ep)
     env.reset()

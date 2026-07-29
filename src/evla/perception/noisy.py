@@ -81,6 +81,10 @@ class NoisyPerception:
         self.name = "noisy"
         self._rng = np.random.default_rng(seed)
 
+    def attach(self, env) -> None:
+        """Bind to the environment the runner just created for this episode."""
+        self.env = env
+
     def perceive(self, frame: Image.Image, instruction: str = "") -> Percept:
         scene, cfg = self.env.scene, self.env.cfg
         p, rng = self.profile, self._rng

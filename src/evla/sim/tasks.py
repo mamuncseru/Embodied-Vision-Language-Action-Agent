@@ -182,6 +182,30 @@ def _tray(bid, color, xy) -> Body:
                 np.array([0.150, 0.110, 0.030]), movable=False)
 
 
+def _spec(target: tuple[str, str], action: str, receptacle: tuple[str, str] | None = None,
+          quantifier: str = "one", slot: int = 0, relation: dict | None = None) -> dict:
+    """One clause of a `goal_spec`.
+
+    `goal_spec` states the task in terms of *object descriptions* — "the red
+    cube goes in the gray tray" — rather than simulator body ids. That is what
+    the `ScriptedPlanner` consumes: it stands for perfect understanding of the
+    instruction, while still having to find the objects in the `Percept` like
+    any other planner. Handing it body ids would have let it bypass perception
+    entirely, making it a second oracle rather than a planning ceiling.
+    """
+    clause = {
+        "target": {"color": target[0], "shape": target[1]},
+        "action": action,
+        "quantifier": quantifier,
+        "slot": slot,
+    }
+    if receptacle:
+        clause["receptacle"] = {"color": receptacle[0], "shape": receptacle[1]}
+    if relation:
+        clause["target"]["relation"] = relation
+    return clause
+
+
 def _pick_colors(rng: np.random.Generator, n: int, tier: Tier) -> list[str]:
     """Draw `n` colours, adding confusable pairs on the harder tiers."""
     groups = list(COLOR_GROUPS)
@@ -336,7 +360,9 @@ def _build_pick_place(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
 
     instruction = f"Put the {target.color} cube in the {tray_color} tray."
     return (instruction, InTray("cube_1", "tray_1"),
-            {"target": "cube_1", "receptacle": "tray_1"})
+            {"target": "cube_1", "receptacle": "tray_1",
+             "goal_spec": [_spec((target.color, "cube"), "place_in",
+                                 (tray_color, "tray"))]})
 
 
 def _build_stack(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
@@ -348,7 +374,9 @@ def _build_stack(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
 
     instruction = f"Stack the {top.color} cube on top of the {bottom.color} cube."
     return (instruction, StackedOn("cube_top", "cube_bot"),
-            {"target": "cube_top", "receptacle": "cube_bot"})
+            {"target": "cube_top", "receptacle": "cube_bot",
+             "goal_spec": [_spec((top.color, "cube"), "place_on",
+                                 (bottom.color, "cube"))]})
 
 
 def _build_sort(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
@@ -379,7 +407,11 @@ def _build_sort(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
         f"and all {cb} cubes in the {right.color} tray on the right."
     )
     return (instruction, AllOf(tuple(goals)),
-            {"targets_a": ids_a, "targets_b": ids_b, "n_goals": len(goals)})
+            {"targets_a": ids_a, "targets_b": ids_b, "n_goals": len(goals),
+             "goal_spec": [
+                 _spec((ca, "cube"), "place_in", (left.color, "tray"), quantifier="all"),
+                 _spec((cb, "cube"), "place_in", (right.color, "tray"), quantifier="all"),
+             ]})
 
 
 def _build_occluded_search(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
@@ -408,7 +440,9 @@ def _build_occluded_search(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
     instruction = f"Put the {target.color} cube in the {scene.get('tray_1').color} tray."
     return (instruction, InTray("cube_1", "tray_1"),
             {"target": "cube_1", "receptacle": "tray_1", "occluder": "cyl_occ",
-             "requires_occlusion": True})
+             "requires_occlusion": True,
+             "goal_spec": [_spec((target.color, "cube"), "place_in",
+                                 (scene.get("tray_1").color, "tray"))]})
 
 
 def _build_relational(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
@@ -440,7 +474,16 @@ def _build_relational(rng, scene: Scene, tier: Tier, cfg: RenderConfig):
     )
     return (instruction, InTray("cube_1", "tray_1"),
             {"target": "cube_1", "receptacle": "tray_1", "anchor": "cyl_anchor",
-             "relation": "left_of"})
+             "relation": "left_of",
+             # The target's colour is deliberately *not* given: resolving
+             # "the cube left of the tall cylinder" is the instruction
+             # understanding this task exists to test, so the planning ceiling
+             # gets the relation and must apply it to the percept itself.
+             "goal_spec": [_spec((None, "cube"), "place_in",
+                                 (scene.get("tray_1").color, "tray"),
+                                 relation={"kind": "left_of",
+                                           "anchor": {"shape": "cylinder",
+                                                      "tallest": True}})]})
 
 
 # --------------------------------------------------------------------------

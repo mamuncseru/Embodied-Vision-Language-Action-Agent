@@ -44,6 +44,10 @@ class OraclePerception:
         self.min_visible = min_visible
         self.name = "oracle" if visible_only else "oracle_clairvoyant"
 
+    def attach(self, env) -> None:
+        """Bind to the environment the runner just created for this episode."""
+        self.env = env
+
     def _scene(self) -> Scene:
         return self.env.scene
 
