@@ -57,7 +57,20 @@ TABLE_COLOR = (176, 168, 154)
 # object centre. It is the tolerance that converts a localisation error into a
 # missed grasp, so it is a headline hyperparameter, not an implementation
 # detail.
-GRASP_TOL = 0.02
+#
+# The value is *measured*, not chosen by feel. Recovering an object's position
+# from a 2D box costs about 10mm of error even with perfect detection (the box
+# gives the near edge, not the centre; see `bbox_to_table_xy`). At 20mm the
+# geometric ceiling was only 94.7% per grasp, which compounds to a 65% ceiling
+# on an eight-grasp `sort` episode — the benchmark would have been measuring
+# its own calibration pipeline. At 30mm the ceiling is 98.9% per grasp and 92%
+# per sort episode, while still being tight enough that a detector with the
+# ~40mm errors a weak model produces fails. See `bench/probe.py`.
+#
+# The failure this guards against is specifically nasty: re-perceiving an
+# unchanged scene reproduces the same estimate, so a grasp that misses for
+# geometric reasons misses again on every retry. Replanning cannot rescue it.
+GRASP_TOL = 0.030
 # ...and this far above the object's base, vertically.
 GRASP_Z_TOL = 0.025
 

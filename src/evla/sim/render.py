@@ -44,8 +44,14 @@ class RenderConfig:
     planning problem fixed.
     """
 
-    width: int = 512
-    height: int = 384
+    # 504 x 392 rather than a rounder number: both are multiples of 28, which
+    # is the patch grid Qwen-VL's preprocessor snaps to. Feeding it a size it
+    # would resize means the boxes it returns are in the *resized* frame, and
+    # silently-rescaled coordinates are a nasty class of bug — they look
+    # plausible and are wrong by 2-4%. Rendering at a native size removes the
+    # ambiguity for free, since the resolution is arbitrary anyway.
+    width: int = 504
+    height: int = 392
     supersample: int = 2
     fov_deg: float = 52.0
     eye: tuple[float, float, float] = (0.0, -0.58, 0.44)
@@ -101,6 +107,52 @@ class Camera:
         px = self.cx + self.f * cam[:, 0] / depth
         py = self.cy - self.f * cam[:, 1] / depth
         return np.stack([px, py], axis=1), cam[:, 2]
+
+    def unproject(self, pixels: np.ndarray, z_plane: float = 0.0) -> np.ndarray:
+        """Pixel -> the world point where that ray meets the plane `z = z_plane`.
+
+        This is how a 2D detection becomes a 3D target the controller can drive
+        to, and it is the standard trick for a calibrated fixed camera viewing a
+        known support surface: one ray plus one plane gives a unique point.
+
+        It is exact only for points that really are on that plane. A detector
+        that reports the *centre* of an object's silhouette rather than where it
+        meets the table will be un-projected too far away — a systematic bias
+        that shows up as position error, which is precisely what the perception
+        scorer is there to quantify.
+        """
+        pix = np.atleast_2d(np.asarray(pixels, dtype=float))
+        dirs_cam = np.stack(
+            [(pix[:, 0] - self.cx) / self.f, -(pix[:, 1] - self.cy) / self.f,
+             np.ones(len(pix))],
+            axis=1,
+        )
+        dirs_world = dirs_cam @ self.basis  # rows of `basis` are the camera axes
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = (z_plane - self.eye[2]) / dirs_world[:, 2]
+        t = np.where(np.isfinite(t) & (t > 0), t, np.nan)
+        return self.eye + t[:, None] * dirs_world
+
+    def height_at(self, xy: np.ndarray, pixel_row: float) -> float:
+        """Height of the world point above `xy` that projects to `pixel_row`.
+
+        Used to read an object's height off the top edge of its bounding box
+        once its footprint is known — which the planner needs in order to
+        descend to a grasp, or to stack one object on another.
+
+        Both camera coordinates are affine in `z`, so the projection equation
+        is linear and solves in closed form.
+        """
+        x, y = float(xy[0]), float(xy[1])
+        p0 = (np.array([x, y, 0.0]) - self.eye) @ self.basis.T
+        p1 = (np.array([x, y, 1.0]) - self.eye) @ self.basis.T
+        a1, b1 = p0[1], p1[1] - p0[1]   # camera "up" component
+        a2, b2 = p0[2], p1[2] - p0[2]   # camera depth
+        k = self.cy - float(pixel_row)
+        denom = self.f * b1 - k * b2
+        if abs(denom) < 1e-12:
+            return 0.0
+        return float((k * a2 - self.f * a1) / denom)
 
 
 @dataclass
@@ -327,52 +379,150 @@ def render(scene: Scene, cfg: RenderConfig | None = None, rng: np.random.Generat
     return img
 
 
+def _flat_cfg(cfg: RenderConfig) -> RenderConfig:
+    """A copy of `cfg` with every appearance effect off, for exact masks."""
+    return RenderConfig(
+        width=cfg.width, height=cfg.height, supersample=1, fov_deg=cfg.fov_deg,
+        eye=cfg.eye, target=cfg.target, shadows=False, noise_sigma=0.0,
+        blur_radius=0.0, table_speckle=0.0, draw_gripper=cfg.draw_gripper,
+    )
+
+
+def render_id_mask(scene: Scene, cfg: RenderConfig | None = None) -> tuple[np.ndarray, list[str]]:
+    """Render body indices instead of colours.
+
+    Each body is filled with a flat unique colour and no anti-aliasing, so the
+    result is an exact per-pixel ownership map. Everything the project needs to
+    know about *what was actually visible* — occlusion fractions, ground-truth
+    bounding boxes — is read off this one pass.
+    """
+    cfg = _flat_cfg(cfg or RenderConfig())
+    cam = Camera(cfg, scale=1)
+    ids = [b.id for b in scene.bodies]
+    index = {bid: i for i, bid in enumerate(ids)}
+
+    img = Image.new("RGB", (cam.w, cam.h), (0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    faces: list[Face] = []
+    for b in scene.bodies:
+        faces += _body_faces(b)
+    if cfg.draw_gripper:
+        faces += _gripper_faces(scene)
+
+    items = []
+    for f in faces:
+        centroid = f.verts.mean(axis=0)
+        view = centroid - cam.eye
+        if float(np.dot(f.normal, view)) >= 0:
+            continue
+        pts, depth = cam.project(f.verts)
+        if np.any(depth <= 1e-3):
+            continue
+        # +1 so background stays 0; the gripper gets its own high index.
+        code = index.get(f.owner, len(ids)) + 1
+        items.append((float(np.linalg.norm(view)), pts, (code % 256, code // 256, 0)))
+
+    items.sort(key=lambda t: -t[0])
+    for _, pts, col in items:
+        draw.polygon([tuple(p) for p in pts], fill=col)
+
+    arr = np.asarray(img).astype(np.int32)
+    mask = arr[:, :, 0] + 256 * arr[:, :, 1] - 1
+    return mask, ids
+
+
 def visible_fraction(scene: Scene, body_id: str, cfg: RenderConfig | None = None) -> float:
     """Fraction of `body_id`'s silhouette that survives occlusion.
 
-    Computed by rendering the scene twice with flat unique colours — once with
-    every body present, once with only this body — and comparing pixel counts.
     This is ground truth for "was the object actually visible", which is what
     separates a hallucination from a reasonable inference, and what makes the
     `occluded` tier verifiable rather than merely intended.
     """
     cfg = cfg or RenderConfig()
-    flat = RenderConfig(
-        width=cfg.width, height=cfg.height, supersample=1, fov_deg=cfg.fov_deg,
-        eye=cfg.eye, target=cfg.target, shadows=False, noise_sigma=0.0,
-        blur_radius=0.0, table_speckle=0.0, draw_gripper=cfg.draw_gripper,
-    )
-    target = scene.get(body_id)
-
-    def _mask(sc: Scene) -> np.ndarray:
-        cam = Camera(flat, scale=1)
-        img = Image.new("RGB", (cam.w, cam.h), (0, 0, 0))
-        d = ImageDraw.Draw(img)
-        faces: list[Face] = []
-        for b in sc.bodies:
-            faces += _body_faces(b)
-        if flat.draw_gripper:
-            faces += _gripper_faces(sc)
-        items = []
-        for f in faces:
-            centroid = f.verts.mean(axis=0)
-            view = centroid - cam.eye
-            if float(np.dot(f.normal, view)) >= 0:
-                continue
-            pts, depth = cam.project(f.verts)
-            if np.any(depth <= 1e-3):
-                continue
-            col = (255, 0, 0) if f.owner == body_id else (0, 255, 0)
-            items.append((float(np.linalg.norm(view)), pts, col))
-        items.sort(key=lambda t: -t[0])
-        for _, pts, col in items:
-            d.polygon([tuple(p) for p in pts], fill=col)
-        return (np.asarray(img)[:, :, 0] > 128) & (np.asarray(img)[:, :, 1] < 128)
-
-    with_all = _mask(scene)
-    alone = Scene(bodies=[target], gripper=scene.gripper, seed=scene.seed)
-    solo = _mask(alone)
-    total = int(solo.sum())
+    mask, ids = render_id_mask(scene, cfg)
+    i = ids.index(body_id)
+    solo_scene = Scene(bodies=[scene.get(body_id)], gripper=scene.gripper, seed=scene.seed)
+    solo_mask, _ = render_id_mask(solo_scene, RenderConfig(**{**cfg.__dict__, "draw_gripper": False}))
+    total = int((solo_mask == 0).sum())
     if total == 0:
         return 0.0
-    return float(with_all.sum()) / float(total)
+    return float((mask == i).sum()) / float(total)
+
+
+def bbox_to_table_xy(bbox: tuple[float, float, float, float], cam: Camera,
+                     z_plane: float = 0.0) -> np.ndarray:
+    """Convert an image bounding box to the object's centre on the table.
+
+    The naive reading — un-project the bottom-centre of the box — lands on the
+    object's *near* edge, not its centre, because that is the part of the
+    silhouette closest to the camera. On this camera the resulting bias runs
+    2-7cm, which is larger than the 2cm grasp tolerance: a flawless detector
+    would still miss every grasp. So the bias has to be removed, and it can be,
+    using only observable quantities.
+
+    Given the un-projected near-edge point, its camera depth converts the box's
+    pixel width into a metric width; half of that is how far the centre sits
+    behind the near edge, along the camera's line of sight. Push the point back
+    by that amount.
+
+    Nothing here reads the scene graph — box, camera calibration, and the
+    flat-table assumption are all a real system would have.
+    """
+    x0, y0, x1, y1 = bbox
+    near = cam.unproject(np.array([[(x0 + x1) / 2.0, y1]]), z_plane)[0]
+    if not np.all(np.isfinite(near)):
+        return np.array([np.nan, np.nan])
+
+    depth = float(cam.to_camera(near[None])[0, 2])
+    half_width = 0.5 * (x1 - x0) * depth / cam.f
+
+    away = near[:2] - np.asarray(cam.eye)[:2]
+    n = float(np.linalg.norm(away))
+    if n < 1e-9:
+        return near[:2]
+    return near[:2] + half_width * (away / n)
+
+
+@dataclass
+class GroundTruthBox:
+    """Where a body actually appears in the frame, and how much of it shows."""
+
+    body_id: str
+    bbox: tuple[int, int, int, int]  # x0, y0, x1, y1 in pixels
+    visible_fraction: float
+    n_pixels: int
+
+    @property
+    def bottom_center(self) -> tuple[float, float]:
+        """The point that un-projects to the body's footprint on the table."""
+        x0, _, x1, y1 = self.bbox
+        return ((x0 + x1) / 2.0, float(y1))
+
+
+def ground_truth_boxes(scene: Scene, cfg: RenderConfig | None = None,
+                       min_visible: float = 0.10) -> dict[str, GroundTruthBox]:
+    """Visible bodies with their exact image boxes.
+
+    Bodies below `min_visible` are omitted: a detector cannot fairly be marked
+    down for missing something the camera cannot see, and a detector that
+    reports one anyway is guessing from prior rather than looking, which the
+    scorer counts as a false positive.
+    """
+    cfg = cfg or RenderConfig()
+    mask, ids = render_id_mask(scene, cfg)
+    out: dict[str, GroundTruthBox] = {}
+    for i, bid in enumerate(ids):
+        ys, xs = np.nonzero(mask == i)
+        if len(xs) == 0:
+            continue
+        vf = visible_fraction(scene, bid, cfg)
+        if vf < min_visible:
+            continue
+        out[bid] = GroundTruthBox(
+            body_id=bid,
+            bbox=(int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())),
+            visible_fraction=vf,
+            n_pixels=int(len(xs)),
+        )
+    return out
