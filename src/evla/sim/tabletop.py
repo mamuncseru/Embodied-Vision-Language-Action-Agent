@@ -98,14 +98,33 @@ class Action:
 
 @dataclass
 class Observation:
-    """Everything the agent is allowed to know at a timestep."""
+    """Everything the agent is allowed to know at a timestep.
 
-    frame: Image.Image
+    The camera frame is rendered **lazily**. Every motor step produces an
+    observation, but only the few steps where the agent actually perceives ever
+    look at the pixels — the controller runs on proprioception alone. Rendering
+    eagerly meant ~124 frames per episode where 4 were used, which at the
+    working resolution is 17 seconds of wasted rasterising per episode.
+
+    The frame is cached once computed, so repeated access is free and an
+    observation stays a consistent snapshot of its moment.
+    """
+
     gripper_pos: np.ndarray
     holding: bool
     step: int
     event: Event = "ok"
     instruction: str = ""
+    _render: object = None          # callable returning the frame
+    _frame: Image.Image | None = None
+
+    @property
+    def frame(self) -> Image.Image:
+        if self._frame is None:
+            if self._render is None:
+                raise RuntimeError("observation has no renderer attached")
+            self._frame = self._render()
+        return self._frame
 
     def proprioception(self) -> str:
         """The text form handed to the planner alongside the frame."""
@@ -141,14 +160,23 @@ class TabletopEnv:
     # -- observation -------------------------------------------------------
 
     def observe(self) -> Observation:
+        # Snapshot the state now, but defer rasterising until someone asks for
+        # pixels. The closure captures a *copy* of the scene, so the frame is
+        # still this instant's even if it is requested after further stepping.
+        snapshot = self.scene.copy()
+        seed = self.episode.seed * 100003 + self.steps
+        cfg = self.cfg
+
+        def _render():
+            return render(snapshot, cfg, np.random.default_rng(seed))
+
         return Observation(
-            frame=render(self.scene, self.cfg, np.random.default_rng(
-                self.episode.seed * 100003 + self.steps)),
             gripper_pos=self.scene.gripper.pos.copy(),
             holding=self.scene.gripper.holding is not None,
             step=self.steps,
             event=self._last_event,
             instruction=self.episode.instruction,
+            _render=_render,
         )
 
     def reset(self) -> Observation:

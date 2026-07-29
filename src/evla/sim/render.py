@@ -44,14 +44,20 @@ class RenderConfig:
     planning problem fixed.
     """
 
-    # 504 x 392 rather than a rounder number: both are multiples of 28, which
-    # is the patch grid Qwen-VL's preprocessor snaps to. Feeding it a size it
-    # would resize means the boxes it returns are in the *resized* frame, and
-    # silently-rescaled coordinates are a nasty class of bug — they look
-    # plausible and are wrong by 2-4%. Rendering at a native size removes the
-    # ambiguity for free, since the resolution is arbitrary anyway.
-    width: int = 504
-    height: int = 392
+    # Multiples of 28, which is the patch grid Qwen-VL's preprocessor snaps to.
+    # Feeding it a size it would resize means the boxes it returns are in the
+    # *resized* frame, and silently-rescaled coordinates are a nasty class of
+    # bug — they look plausible and are wrong by a few percent. Rendering at a
+    # native size removes the ambiguity for free.
+    #
+    # 1008 x 784 rather than half that, because resolution turned out to be the
+    # single biggest factor in how well the VLM localises. At 504 x 392 objects
+    # are only ~40px across and Qwen2.5-VL's boxes average 0.54 IoU, giving 43mm
+    # of position error. At 1008 x 784 the same model on the same scenes reaches
+    # 17mm — close to the 13mm geometric ceiling — for 8% more inference time.
+    # See ROADMAP.md, "What the probe actually found".
+    width: int = 1008
+    height: int = 784
     supersample: int = 2
     fov_deg: float = 52.0
     eye: tuple[float, float, float] = (0.0, -0.58, 0.44)
@@ -432,6 +438,30 @@ def render_id_mask(scene: Scene, cfg: RenderConfig | None = None) -> tuple[np.nd
     return mask, ids
 
 
+def _solo_area(scene: Scene, body_id: str, cfg: RenderConfig) -> int:
+    """Silhouette area the body would have with nothing else in the scene."""
+    solo = Scene(bodies=[scene.get(body_id)], gripper=scene.gripper, seed=scene.seed)
+    solo_mask, _ = render_id_mask(solo, RenderConfig(**{**vars(cfg), "draw_gripper": False}))
+    return int((solo_mask == 0).sum())
+
+
+def visible_fractions(scene: Scene, cfg: RenderConfig | None = None) -> dict[str, float]:
+    """Visible fraction for every body, from one shared full-scene render.
+
+    The per-body entry point re-renders the whole scene each time it is asked,
+    so computing this for ten bodies did twenty renders where eleven suffice.
+    Since `ground_truth_boxes` needs all of them at once, and it runs on every
+    perception score, that redundancy was worth removing.
+    """
+    cfg = cfg or RenderConfig()
+    mask, ids = render_id_mask(scene, cfg)
+    out: dict[str, float] = {}
+    for i, bid in enumerate(ids):
+        total = _solo_area(scene, bid, cfg)
+        out[bid] = float((mask == i).sum()) / float(total) if total else 0.0
+    return out
+
+
 def visible_fraction(scene: Scene, body_id: str, cfg: RenderConfig | None = None) -> float:
     """Fraction of `body_id`'s silhouette that survives occlusion.
 
@@ -442,12 +472,8 @@ def visible_fraction(scene: Scene, body_id: str, cfg: RenderConfig | None = None
     cfg = cfg or RenderConfig()
     mask, ids = render_id_mask(scene, cfg)
     i = ids.index(body_id)
-    solo_scene = Scene(bodies=[scene.get(body_id)], gripper=scene.gripper, seed=scene.seed)
-    solo_mask, _ = render_id_mask(solo_scene, RenderConfig(**{**cfg.__dict__, "draw_gripper": False}))
-    total = int((solo_mask == 0).sum())
-    if total == 0:
-        return 0.0
-    return float((mask == i).sum()) / float(total)
+    total = _solo_area(scene, body_id, cfg)
+    return float((mask == i).sum()) / float(total) if total else 0.0
 
 
 def bbox_to_table_xy(bbox: tuple[float, float, float, float], cam: Camera,
@@ -516,7 +542,8 @@ def ground_truth_boxes(scene: Scene, cfg: RenderConfig | None = None,
         ys, xs = np.nonzero(mask == i)
         if len(xs) == 0:
             continue
-        vf = visible_fraction(scene, bid, cfg)
+        total = _solo_area(scene, bid, cfg)
+        vf = float(len(xs)) / float(total) if total else 0.0
         if vf < min_visible:
             continue
         out[bid] = GroundTruthBox(

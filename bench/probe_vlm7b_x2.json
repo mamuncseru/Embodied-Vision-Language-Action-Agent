@@ -1,0 +1,5086 @@
+{
+  "split": "val",
+  "n_episodes": 30,
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "render_scale": 2,
+  "results": {
+    "vlm": {
+      "n_frames": 30,
+      "tp": 204,
+      "fp": 1,
+      "fn": 12,
+      "precision": 0.9951,
+      "recall": 0.9444,
+      "f1": 0.9691,
+      "color_accuracy": 0.8775,
+      "shape_accuracy": 1.0,
+      "mean_position_error_mm": 17.02,
+      "p90_position_error_mm": 30.98,
+      "frac_beyond_grasp_tol": 0.1225,
+      "seconds": 280.1,
+      "parse_failures": 0,
+      "box_scale_diagnostics": [
+        {
+          "truth_max_xy": [
+            963,
+            705
+          ],
+          "pred_max_xy": [
+            963,
+            706
+          ],
+          "implied_scale_x": 1.0,
+          "implied_scale_y": 1.001
+        },
+        {
+          "truth_max_xy": [
+            837,
+            533
+          ],
+          "pred_max_xy": [
+            838,
+            536
+          ],
+          "implied_scale_x": 1.001,
+          "implied_scale_y": 1.006
+        },
+        {
+          "truth_max_xy": [
+            1007,
+            648
+          ],
+          "pred_max_xy": [
+            1007,
+            651
+          ],
+          "implied_scale_x": 1.0,
+          "implied_scale_y": 1.005
+        }
+      ],
+      "by_tier": {
+        "clean": {
+          "n_frames": 10,
+          "tp": 41,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9535,
+          "f1": 0.9762,
+          "color_accuracy": 1.0,
+          "shape_accuracy": 1.0,
+          "mean_position_error_mm": 17.57,
+          "p90_position_error_mm": 30.7,
+          "frac_beyond_grasp_tol": 0.1463
+        },
+        "clutter": {
+          "n_frames": 10,
+          "tp": 82,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.988,
+          "recall": 0.9318,
+          "f1": 0.9591,
+          "color_accuracy": 0.878,
+          "shape_accuracy": 1.0,
+          "mean_position_error_mm": 15.99,
+          "p90_position_error_mm": 29.02,
+          "frac_beyond_grasp_tol": 0.0732
+        },
+        "occluded": {
+          "n_frames": 10,
+          "tp": 81,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.9529,
+          "f1": 0.9759,
+          "color_accuracy": 0.8148,
+          "shape_accuracy": 1.0,
+          "mean_position_error_mm": 17.78,
+          "p90_position_error_mm": 34.46,
+          "frac_beyond_grasp_tol": 0.1605
+        }
+      }
+    }
+  },
+  "ledger": {
+    "n_calls": 30,
+    "total_tokens": 47461,
+    "seconds": 258.55,
+    "by_purpose": {
+      "perceive": {
+        "calls": 30,
+        "prompt_tokens": 39930,
+        "completion_tokens": 7531,
+        "images": 30,
+        "seconds": 258.55
+      }
+    }
+  },
+  "raw_samples": {
+    "vlm": [
+      {
+        "seed": 1000,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [183, 199, 294, 380], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [279, 364, 383, 630], \"color\": \"blue\", \"shape\": \"cylinder\"},\n    {\"box\": [388, 303, 454, 390], \"color\": \"green\", \"shape\": \"cylinder\"},\n    {\"box\": [699, 294, 778, 380], \"color\": \"orange\", \"shape\": \"cylinder\"},\n    {\"box\": [572, 515, 882, 706], \"color\": \"yellow\", \"shape\": \"tray\"},\n    {\"box\": [614, 404, 684, 490], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [474, 359, 540, 445], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [832, 410, 963, 505], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [68, 384, 156, 475], \"color\": \"gray\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              572,
+              517,
+              882,
+              705
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "tray",
+            "pos": [
+              0.1171,
+              -0.17,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              861,
+              412,
+              963,
+              505
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.266,
+              -0.0473,
+              0.0
+            ],
+            "dims": [
+              0.0431,
+              0.0431,
+              0.0431
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              709,
+              295,
+              779,
+              381
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              0.1836,
+              0.0973,
+              0.0
+            ],
+            "dims": [
+              0.0456,
+              0.0456,
+              0.0496
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              615,
+              407,
+              683,
+              488
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.0961,
+              -0.0325,
+              0.0
+            ],
+            "dims": [
+              0.0382,
+              0.0382,
+              0.0382
+            ]
+          },
+          {
+            "id": "cyl_d2",
+            "bbox": [
+              283,
+              364,
+              408,
+              630
+            ],
+            "visible_fraction": 1.0,
+            "color": "navy",
+            "kind": "cylinder",
+            "pos": [
+              -0.084,
+              -0.1482,
+              0.0
+            ],
+            "dims": [
+              0.0559,
+              0.0559,
+              0.1423
+            ]
+          },
+          {
+            "id": "cyl_d3",
+            "bbox": [
+              389,
+              303,
+              452,
+              390
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              -0.0623,
+              0.0856,
+              0.0
+            ],
+            "dims": [
+              0.0455,
+              0.0455,
+              0.0491
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              505,
+              361,
+              567,
+              443
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.0222,
+              0.0181,
+              0.0
+            ],
+            "dims": [
+              0.0417,
+              0.0417,
+              0.0417
+            ]
+          },
+          {
+            "id": "cyl_d5",
+            "bbox": [
+              186,
+              199,
+              292,
+              378
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              -0.1988,
+              0.1107,
+              0.0
+            ],
+            "dims": [
+              0.0624,
+              0.0624,
+              0.1202
+            ]
+          },
+          {
+            "id": "cube_d6",
+            "bbox": [
+              96,
+              386,
+              190,
+              476
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.2431,
+              -0.0174,
+              0.0
+            ],
+            "dims": [
+              0.0432,
+              0.0432,
+              0.0432
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1001,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [153, 415, 269, 536], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [364, 409, 467, 514], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [628, 284, 708, 377], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [754, 365, 838, 452], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [724, 437, 810, 530], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [495, 289, 554, 363], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [312, 272, 376, 353], \"color\": \"purple\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "cube_top",
+            "bbox": [
+              726,
+              438,
+              812,
+              527
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.1679,
+              -0.0703,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_bot",
+            "bbox": [
+              184,
+              418,
+              295,
+              533
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cube",
+            "pos": [
+              -0.1651,
+              -0.0703,
+              0.0
+            ],
+            "dims": [
+              0.052,
+              0.052,
+              0.052
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              340,
+              275,
+              405,
+              351
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.104,
+              0.1407,
+              0.0
+            ],
+            "dims": [
+              0.0445,
+              0.0445,
+              0.0445
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              498,
+              293,
+              550,
+              361
+            ],
+            "visible_fraction": 0.921,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.0159,
+              0.1225,
+              0.0
+            ],
+            "dims": [
+              0.0395,
+              0.0395,
+              0.0395
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              753,
+              369,
+              837,
+              454
+            ],
+            "visible_fraction": 0.898,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              0.2021,
+              0.0059,
+              0.0
+            ],
+            "dims": [
+              0.0421,
+              0.0421,
+              0.0421
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              632,
+              288,
+              708,
+              373
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.1282,
+              0.1102,
+              0.0
+            ],
+            "dims": [
+              0.0483,
+              0.0483,
+              0.0483
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              415,
+              411,
+              492,
+              512
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              -0.0312,
+              -0.0526,
+              0.0
+            ],
+            "dims": [
+              0.0464,
+              0.0464,
+              0.0464
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1002,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [63, 340, 319, 472], \"color\": \"green\", \"shape\": \"tray\"},\n    {\"box\": [620, 280, 877, 400], \"color\": \"green\", \"shape\": \"tray\"},\n    {\"box\": [17, 525, 118, 651], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [369, 475, 455, 586], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [552, 397, 623, 490], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [770, 454, 864, 550], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [624, 500, 712, 606], \"color\": \"olive\", \"shape\": \"cube\"},\n    {\"box\": [920, 498, 1008, 636], \"color\": \"green\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "tray_left",
+            "bbox": [
+              90,
+              342,
+              342,
+              469
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "tray",
+            "pos": [
+              -0.2,
+              0.0277,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "tray_right",
+            "bbox": [
+              651,
+              282,
+              875,
+              391
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "tray",
+            "pos": [
+              0.2,
+              0.1224,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_a0",
+            "bbox": [
+              554,
+              401,
+              622,
+              486
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.0556,
+              -0.0296,
+              0.0
+            ],
+            "dims": [
+              0.0405,
+              0.0405,
+              0.0405
+            ]
+          },
+          {
+            "id": "cube_a1",
+            "bbox": [
+              799,
+              456,
+              892,
+              546
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.2118,
+              -0.0879,
+              0.0
+            ],
+            "dims": [
+              0.0394,
+              0.0394,
+              0.0394
+            ]
+          },
+          {
+            "id": "cube_b0",
+            "bbox": [
+              16,
+              528,
+              146,
+              648
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.2339,
+              -0.1664,
+              0.0
+            ],
+            "dims": [
+              0.0465,
+              0.0465,
+              0.0465
+            ]
+          },
+          {
+            "id": "cube_b1",
+            "bbox": [
+              399,
+              479,
+              478,
+              582
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.0377,
+              -0.1172,
+              0.0
+            ],
+            "dims": [
+              0.0432,
+              0.0432,
+              0.0432
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              921,
+              501,
+              1007,
+              634
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              0.2691,
+              -0.1545,
+              0.0
+            ],
+            "dims": [
+              0.0493,
+              0.0493,
+              0.0557
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              654,
+              504,
+              741,
+              603
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.1122,
+              -0.1351,
+              0.0
+            ],
+            "dims": [
+              0.0405,
+              0.0405,
+              0.0405
+            ]
+          },
+          {
+            "id": "cyl_d2",
+            "bbox": [
+              418,
+              253,
+              477,
+              348
+            ],
+            "visible_fraction": 0.78,
+            "color": "yellow",
+            "kind": "cylinder",
+            "pos": [
+              -0.0448,
+              0.1454,
+              0.0
+            ],
+            "dims": [
+              0.0455,
+              0.0455,
+              0.0615
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1003,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [239, 288, 312, 365], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [144, 346, 220, 442], \"color\": \"olive\", \"shape\": \"cube\"},\n    {\"box\": [26, 438, 110, 545], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [264, 509, 323, 615], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [472, 386, 540, 474], \"color\": \"crimson\", \"shape\": \"cube\"},\n    {\"box\": [822, 318, 913, 407], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [584, 212, 716, 440], \"color\": \"green\", \"shape\": \"cylinder\"},\n    {\"box\": [625, 494, 976, 680], \"color\": \"gray\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "cyl_occ",
+            "bbox": [
+              615,
+              213,
+              717,
+              437
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              0.1095,
+              0.0327,
+              0.0
+            ],
+            "dims": [
+              0.0564,
+              0.0564,
+              0.146
+            ]
+          },
+          {
+            "id": "tray_1",
+            "bbox": [
+              658,
+              498,
+              977,
+              678
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "tray",
+            "pos": [
+              0.1722,
+              -0.152,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              145,
+              350,
+              239,
+              442
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              -0.2191,
+              0.0215,
+              0.0
+            ],
+            "dims": [
+              0.0472,
+              0.0472,
+              0.0472
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              26,
+              442,
+              137,
+              542
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.2626,
+              -0.0816,
+              0.0
+            ],
+            "dims": [
+              0.0442,
+              0.0442,
+              0.0442
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              504,
+              388,
+              566,
+              472
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cube",
+            "pos": [
+              0.0206,
+              -0.015,
+              0.0
+            ],
+            "dims": [
+              0.0409,
+              0.0409,
+              0.0409
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              264,
+              512,
+              352,
+              613
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.1119,
+              -0.1428,
+              0.0
+            ],
+            "dims": [
+              0.0405,
+              0.0405,
+              0.0405
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              241,
+              292,
+              312,
+              367
+            ],
+            "visible_fraction": 1.0,
+            "color": "navy",
+            "kind": "cube",
+            "pos": [
+              -0.1769,
+              0.1164,
+              0.0
+            ],
+            "dims": [
+              0.0428,
+              0.0428,
+              0.0428
+            ]
+          },
+          {
+            "id": "cube_d5",
+            "bbox": [
+              822,
+              320,
+              914,
+              405
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.2699,
+              0.0661,
+              0.0
+            ],
+            "dims": [
+              0.0456,
+              0.0456,
+              0.0456
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1004,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [209, 403, 310, 516], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [598, 520, 693, 607], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [814, 407, 932, 496], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [614, 397, 690, 482], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [709, 450, 812, 565], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [732, 541, 924, 674], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [616, 300, 876, 420], \"color\": \"green\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              644,
+              302,
+              875,
+              416
+            ],
+            "visible_fraction": 0.957,
+            "color": "olive",
+            "kind": "tray",
+            "pos": [
+              0.1906,
+              0.0897,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_anchor",
+            "bbox": [
+              470,
+              245,
+              557,
+              404
+            ],
+            "visible_fraction": 0.734,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              0.0063,
+              0.0759,
+              0.0
+            ],
+            "dims": [
+              0.062,
+              0.062,
+              0.1231
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              237,
+              407,
+              335,
+              513
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.1392,
+              -0.0528,
+              0.0
+            ],
+            "dims": [
+              0.0491,
+              0.0491,
+              0.0491
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              739,
+              453,
+              839,
+              556
+            ],
+            "visible_fraction": 0.96,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.1745,
+              -0.0941,
+              0.0
+            ],
+            "dims": [
+              0.0448,
+              0.0448,
+              0.0448
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              790,
+              543,
+              923,
+              673
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.1902,
+              -0.1823,
+              0.0
+            ],
+            "dims": [
+              0.0491,
+              0.0491,
+              0.0491
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              640,
+              399,
+              718,
+              486
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1163,
+              -0.0294,
+              0.0
+            ],
+            "dims": [
+              0.0419,
+              0.0419,
+              0.0419
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              626,
+              495,
+              721,
+              605
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.0979,
+              -0.1347,
+              0.0
+            ],
+            "dims": [
+              0.0452,
+              0.0452,
+              0.0452
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              842,
+              410,
+              933,
+              494
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cube",
+            "pos": [
+              0.2531,
+              -0.0382,
+              0.0
+            ],
+            "dims": [
+              0.0397,
+              0.0397,
+              0.0397
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1005,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [354, 344, 582, 479], \"color\": \"gray\", \"shape\": \"tray\"},\n    {\"box\": [78, 464, 202, 584], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [176, 401, 258, 487], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [282, 478, 346, 592], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [382, 547, 478, 676], \"color\": \"yellow\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              355,
+              348,
+              582,
+              476
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "tray",
+            "pos": [
+              -0.023,
+              0.0202,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              177,
+              403,
+              258,
+              485
+            ],
+            "visible_fraction": 0.981,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.1904,
+              -0.0292,
+              0.0
+            ],
+            "dims": [
+              0.0392,
+              0.0392,
+              0.0392
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              258,
+              478,
+              346,
+              592
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              -0.1186,
+              -0.1242,
+              0.0
+            ],
+            "dims": [
+              0.0452,
+              0.0452,
+              0.0495
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              382,
+              550,
+              477,
+              675
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.0388,
+              -0.1848,
+              0.0
+            ],
+            "dims": [
+              0.0471,
+              0.0471,
+              0.0471
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              79,
+              465,
+              201,
+              582
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.2158,
+              -0.1143,
+              0.0
+            ],
+            "dims": [
+              0.0492,
+              0.0492,
+              0.0492
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1006,
+        "tier": "clean",
+        "raw": "[{\"box\": [344, 294, 425, 394], \"color\": \"blue\", \"shape\": \"cube\"},\n{\"box\": [675, 440, 791, 535], \"color\": \"gray\", \"shape\": \"cube\"},\n{\"box\": [728, 349, 817, 440], \"color\": \"yellow\", \"shape\": \"cube\"},\n{\"box\": [208, 545, 292, 668], \"color\": \"green\", \"shape\": \"cube\"}]",
+        "truth": [
+          {
+            "id": "cube_top",
+            "bbox": [
+              732,
+              443,
+              818,
+              532
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              0.1706,
+              -0.0749,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_bot",
+            "bbox": [
+              345,
+              297,
+              424,
+              391
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.0888,
+              0.0871,
+              0.0
+            ],
+            "dims": [
+              0.052,
+              0.052,
+              0.052
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              756,
+              352,
+              844,
+              439
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.2093,
+              0.0237,
+              0.0
+            ],
+            "dims": [
+              0.0449,
+              0.0449,
+              0.0449
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              211,
+              548,
+              319,
+              666
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              -0.1291,
+              -0.1798,
+              0.0
+            ],
+            "dims": [
+              0.0449,
+              0.0449,
+              0.0449
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1007,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [103, 319, 320, 448], \"color\": \"purple\", \"shape\": \"tray\"},\n    {\"box\": [655, 310, 923, 435], \"color\": \"gray\", \"shape\": \"tray\"},\n    {\"box\": [273, 421, 338, 532], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [438, 382, 487, 486], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [248, 549, 335, 685], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [583, 528, 660, 627], \"color\": \"blue\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_left",
+            "bbox": [
+              104,
+              323,
+              346,
+              444
+            ],
+            "visible_fraction": 0.964,
+            "color": "purple",
+            "kind": "tray",
+            "pos": [
+              -0.2,
+              0.0562,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "tray_right",
+            "bbox": [
+              658,
+              313,
+              896,
+              431
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "tray",
+            "pos": [
+              0.2,
+              0.0721,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_a0",
+            "bbox": [
+              249,
+              552,
+              363,
+              682
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.1048,
+              -0.1888,
+              0.0
+            ],
+            "dims": [
+              0.0487,
+              0.0487,
+              0.0487
+            ]
+          },
+          {
+            "id": "cube_a1",
+            "bbox": [
+              584,
+              530,
+              661,
+              626
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.0668,
+              -0.1542,
+              0.0
+            ],
+            "dims": [
+              0.0381,
+              0.0381,
+              0.0381
+            ]
+          },
+          {
+            "id": "cube_b0",
+            "bbox": [
+              274,
+              424,
+              366,
+              528
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.1155,
+              -0.0679,
+              0.0
+            ],
+            "dims": [
+              0.0471,
+              0.0471,
+              0.0471
+            ]
+          },
+          {
+            "id": "cube_b1",
+            "bbox": [
+              437,
+              386,
+              511,
+              484
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.0188,
+              -0.024,
+              0.0
+            ],
+            "dims": [
+              0.0471,
+              0.0471,
+              0.0471
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1008,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [134, 259, 228, 327], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [106, 510, 210, 613], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [489, 239, 572, 433], \"color\": \"green\", \"shape\": \"cylinder\"},\n    {\"box\": [674, 380, 979, 525], \"color\": \"blue\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "cyl_occ",
+            "bbox": [
+              491,
+              235,
+              574,
+              432
+            ],
+            "visible_fraction": 0.827,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              0.0189,
+              0.0369,
+              0.0
+            ],
+            "dims": [
+              0.0541,
+              0.0541,
+              0.1363
+            ]
+          },
+          {
+            "id": "tray_1",
+            "bbox": [
+              703,
+              383,
+              978,
+              522
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "tray",
+            "pos": [
+              0.2202,
+              -0.0265,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              108,
+              512,
+              209,
+              611
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.1985,
+              -0.1417,
+              0.0
+            ],
+            "dims": [
+              0.0401,
+              0.0401,
+              0.0401
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              161,
+              260,
+              227,
+              324
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.2578,
+              0.1795,
+              0.0
+            ],
+            "dims": [
+              0.039,
+              0.039,
+              0.039
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1009,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [190, 413, 263, 520], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [700, 422, 801, 531], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [692, 282, 926, 397], \"color\": \"green\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              694,
+              286,
+              925,
+              396
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "tray",
+            "pos": [
+              0.2355,
+              0.1164,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_anchor",
+            "bbox": [
+              527,
+              196,
+              614,
+              386
+            ],
+            "visible_fraction": 0.782,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              0.0478,
+              0.0976,
+              0.0
+            ],
+            "dims": [
+              0.0595,
+              0.0595,
+              0.1291
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              191,
+              416,
+              290,
+              519
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.1677,
+              -0.059,
+              0.0
+            ],
+            "dims": [
+              0.0472,
+              0.0472,
+              0.0472
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              727,
+              424,
+              828,
+              528
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.173,
+              -0.0681,
+              0.0
+            ],
+            "dims": [
+              0.0469,
+              0.0469,
+              0.0469
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1010,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [134, 433, 419, 597], \"color\": \"purple\", \"shape\": \"tray\"},\n    {\"box\": [526, 291, 588, 371], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [692, 320, 773, 405], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [690, 489, 800, 615], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [847, 532, 962, 642], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [805, 303, 960, 505], \"color\": \"orange\", \"shape\": \"cylinder\"},\n    {\"box\": [769, 258, 842, 355], \"color\": \"gray\", \"shape\": \"cylinder\"},\n    {\"box\": [252, 286, 322, 382], \"color\": \"green\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              136,
+              436,
+              415,
+              594
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "tray",
+            "pos": [
+              -0.1353,
+              -0.0897,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              687,
+              492,
+              799,
+              614
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.1368,
+              -0.1394,
+              0.0
+            ],
+            "dims": [
+              0.0493,
+              0.0493,
+              0.0493
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              256,
+              286,
+              320,
+              382
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              -0.1637,
+              0.095,
+              0.0
+            ],
+            "dims": [
+              0.0416,
+              0.0416,
+              0.0604
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              527,
+              293,
+              586,
+              368
+            ],
+            "visible_fraction": 0.923,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.0407,
+              0.1145,
+              0.0
+            ],
+            "dims": [
+              0.0426,
+              0.0426,
+              0.0426
+            ]
+          },
+          {
+            "id": "cyl_d2",
+            "bbox": [
+              807,
+              303,
+              932,
+              505
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              0.2304,
+              -0.0424,
+              0.0
+            ],
+            "dims": [
+              0.0532,
+              0.0532,
+              0.1196
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              848,
+              535,
+              961,
+              640
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.2239,
+              -0.1633,
+              0.0
+            ],
+            "dims": [
+              0.0411,
+              0.0411,
+              0.0411
+            ]
+          },
+          {
+            "id": "cyl_d4",
+            "bbox": [
+              766,
+              259,
+              841,
+              354
+            ],
+            "visible_fraction": 0.998,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              0.2381,
+              0.1381,
+              0.0
+            ],
+            "dims": [
+              0.048,
+              0.048,
+              0.0595
+            ]
+          },
+          {
+            "id": "cube_d5",
+            "bbox": [
+              638,
+              390,
+              717,
+              479
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1164,
+              -0.0211,
+              0.0
+            ],
+            "dims": [
+              0.0431,
+              0.0431,
+              0.0431
+            ]
+          },
+          {
+            "id": "cube_d6",
+            "bbox": [
+              696,
+              322,
+              774,
+              404
+            ],
+            "visible_fraction": 0.985,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1713,
+              0.0664,
+              0.0
+            ],
+            "dims": [
+              0.0444,
+              0.0444,
+              0.0444
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1011,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [139, 266, 257, 350], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [738, 252, 847, 344], \"color\": \"crimson\", \"shape\": \"cube\"},\n    {\"box\": [814, 348, 891, 428], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [110, 570, 189, 678], \"color\": \"olive\", \"shape\": \"cube\"},\n    {\"box\": [337, 320, 456, 580], \"color\": \"gray\", \"shape\": \"cylinder\"},\n    {\"box\": [538, 329, 645, 577], \"color\": \"purple\", \"shape\": \"cylinder\"},\n    {\"box\": [668, 216, 746, 392], \"color\": \"orange\", \"shape\": \"cylinder\"},\n    {\"box\": [402, 151, 476, 332], \"color\": \"blue\", \"shape\": \"cylinder\"},\n    {\"box\": [230, 350, 292, 430], \"color\": \"green\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "cube_top",
+            "bbox": [
+              249,
+              268,
+              312,
+              335
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.1823,
+              0.163,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_bot",
+            "bbox": [
+              734,
+              254,
+              819,
+              341
+            ],
+            "visible_fraction": 0.976,
+            "color": "crimson",
+            "kind": "cube",
+            "pos": [
+              0.2204,
+              0.1585,
+              0.0
+            ],
+            "dims": [
+              0.052,
+              0.052,
+              0.052
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              259,
+              348,
+              322,
+              431
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              -0.1521,
+              0.0312,
+              0.0
+            ],
+            "dims": [
+              0.0401,
+              0.0401,
+              0.045
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              111,
+              571,
+              216,
+              676
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              -0.1828,
+              -0.1893,
+              0.0
+            ],
+            "dims": [
+              0.0394,
+              0.0394,
+              0.0394
+            ]
+          },
+          {
+            "id": "cyl_d2",
+            "bbox": [
+              340,
+              322,
+              455,
+              579
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              -0.0592,
+              -0.1067,
+              0.0
+            ],
+            "dims": [
+              0.0582,
+              0.0582,
+              0.1428
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              784,
+              351,
+              864,
+              429
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.2295,
+              0.0338,
+              0.0
+            ],
+            "dims": [
+              0.0401,
+              0.0401,
+              0.0401
+            ]
+          },
+          {
+            "id": "cyl_d4",
+            "bbox": [
+              647,
+              216,
+              745,
+              390
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              0.1418,
+              0.0921,
+              0.0
+            ],
+            "dims": [
+              0.0588,
+              0.0588,
+              0.115
+            ]
+          },
+          {
+            "id": "cyl_d5",
+            "bbox": [
+              403,
+              150,
+              474,
+              332
+            ],
+            "visible_fraction": 0.744,
+            "color": "blue",
+            "kind": "cylinder",
+            "pos": [
+              -0.0509,
+              0.1729,
+              0.0
+            ],
+            "dims": [
+              0.0523,
+              0.0523,
+              0.1363
+            ]
+          },
+          {
+            "id": "cyl_d6",
+            "bbox": [
+              540,
+              327,
+              643,
+              576
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cylinder",
+            "pos": [
+              0.0489,
+              -0.1074,
+              0.0
+            ],
+            "dims": [
+              0.0532,
+              0.0532,
+              0.1415
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1012,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [126, 289, 355, 403], \"color\": \"orange\", \"shape\": \"tray\"},\n    {\"box\": [634, 252, 706, 334], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [662, 324, 909, 456], \"color\": \"gray\", \"shape\": \"tray\"},\n    {\"box\": [522, 439, 608, 548], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [504, 548, 602, 685], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [341, 518, 424, 623], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [109, 491, 206, 589], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [790, 479, 887, 575], \"color\": \"yellow\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_left",
+            "bbox": [
+              127,
+              290,
+              354,
+              401
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "tray",
+            "pos": [
+              -0.2,
+              0.1089,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "tray_right",
+            "bbox": [
+              663,
+              331,
+              908,
+              454
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "tray",
+            "pos": [
+              0.2,
+              0.0447,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_a0",
+            "bbox": [
+              342,
+              519,
+              425,
+              621
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.0678,
+              -0.1494,
+              0.0
+            ],
+            "dims": [
+              0.0408,
+              0.0408,
+              0.0408
+            ]
+          },
+          {
+            "id": "cube_a1",
+            "bbox": [
+              524,
+              441,
+              604,
+              546
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.0365,
+              -0.0842,
+              0.0
+            ],
+            "dims": [
+              0.0461,
+              0.0461,
+              0.0461
+            ]
+          },
+          {
+            "id": "cube_b0",
+            "bbox": [
+              110,
+              493,
+              206,
+              586
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.2046,
+              -0.1226,
+              0.0
+            ],
+            "dims": [
+              0.0391,
+              0.0391,
+              0.0391
+            ]
+          },
+          {
+            "id": "cube_b1",
+            "bbox": [
+              791,
+              481,
+              887,
+              574
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.2011,
+              -0.1123,
+              0.0
+            ],
+            "dims": [
+              0.0396,
+              0.0396,
+              0.0396
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              564,
+              346,
+              630,
+              441
+            ],
+            "visible_fraction": 0.997,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              0.0653,
+              0.0201,
+              0.0
+            ],
+            "dims": [
+              0.0434,
+              0.0434,
+              0.052
+            ]
+          },
+          {
+            "id": "cyl_d1",
+            "bbox": [
+              413,
+              193,
+              490,
+              356
+            ],
+            "visible_fraction": 0.614,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              -0.0395,
+              0.1344,
+              0.0
+            ],
+            "dims": [
+              0.057,
+              0.057,
+              0.1154
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              635,
+              254,
+              706,
+              334
+            ],
+            "visible_fraction": 0.975,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.1365,
+              0.1684,
+              0.0
+            ],
+            "dims": [
+              0.0481,
+              0.0481,
+              0.0481
+            ]
+          },
+          {
+            "id": "cyl_d3",
+            "bbox": [
+              436,
+              339,
+              504,
+              429
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              -0.0236,
+              0.0372,
+              0.0
+            ],
+            "dims": [
+              0.048,
+              0.048,
+              0.0461
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              506,
+              552,
+              603,
+              683
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.0259,
+              -0.189,
+              0.0
+            ],
+            "dims": [
+              0.0488,
+              0.0488,
+              0.0488
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1013,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [103, 351, 170, 444], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [149, 471, 230, 565], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [725, 295, 792, 368], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [590, 212, 702, 478], \"color\": \"blue\", \"shape\": \"cylinder\"},\n    {\"box\": [296, 318, 358, 405], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [165, 167, 274, 360], \"color\": \"olive\", \"shape\": \"cylinder\"},\n    {\"box\": [725, 492, 1008, 678], \"color\": \"orange\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "cyl_occ",
+            "bbox": [
+              589,
+              211,
+              700,
+              478
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cylinder",
+            "pos": [
+              0.0886,
+              -0.0127,
+              0.0
+            ],
+            "dims": [
+              0.0586,
+              0.0586,
+              0.1677
+            ]
+          },
+          {
+            "id": "tray_1",
+            "bbox": [
+              726,
+              496,
+              1007,
+              676
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "tray",
+            "pos": [
+              0.2149,
+              -0.1505,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              723,
+              298,
+              791,
+              368
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1979,
+              0.1133,
+              0.0
+            ],
+            "dims": [
+              0.0397,
+              0.0397,
+              0.0397
+            ]
+          },
+          {
+            "id": "cyl_d1",
+            "bbox": [
+              295,
+              319,
+              358,
+              406
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              -0.1308,
+              0.0621,
+              0.0
+            ],
+            "dims": [
+              0.0406,
+              0.0406,
+              0.0507
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              148,
+              473,
+              238,
+              563
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.1886,
+              -0.1034,
+              0.0
+            ],
+            "dims": [
+              0.0387,
+              0.0387,
+              0.0387
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              105,
+              354,
+              199,
+              443
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              -0.2472,
+              0.02,
+              0.0
+            ],
+            "dims": [
+              0.0451,
+              0.0451,
+              0.0451
+            ]
+          },
+          {
+            "id": "cyl_d4",
+            "bbox": [
+              165,
+              167,
+              272,
+              360
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cylinder",
+            "pos": [
+              -0.2181,
+              0.1346,
+              0.0
+            ],
+            "dims": [
+              0.0605,
+              0.0605,
+              0.1356
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1014,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [243, 480, 335, 589], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [574, 252, 634, 326], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [679, 265, 911, 376], \"color\": \"red\", \"shape\": \"tray\"},\n    {\"box\": [679, 360, 775, 464], \"color\": \"orange\", \"shape\": \"cube\"},\n    {\"box\": [789, 457, 908, 545], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [767, 536, 908, 650], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [574, 477, 669, 590], \"color\": \"purple\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              691,
+              268,
+              914,
+              372
+            ],
+            "visible_fraction": 0.958,
+            "color": "crimson",
+            "kind": "tray",
+            "pos": [
+              0.2379,
+              0.1482,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_anchor",
+            "bbox": [
+              444,
+              176,
+              524,
+              375
+            ],
+            "visible_fraction": 0.599,
+            "color": "olive",
+            "kind": "cylinder",
+            "pos": [
+              -0.0138,
+              0.1124,
+              0.0
+            ],
+            "dims": [
+              0.0585,
+              0.0585,
+              0.1393
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              272,
+              482,
+              362,
+              585
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              -0.1099,
+              -0.1194,
+              0.0
+            ],
+            "dims": [
+              0.0428,
+              0.0428,
+              0.0428
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              818,
+              457,
+              908,
+              544
+            ],
+            "visible_fraction": 0.944,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.2234,
+              -0.0864,
+              0.0
+            ],
+            "dims": [
+              0.038,
+              0.038,
+              0.038
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              708,
+              361,
+              803,
+              460
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cube",
+            "pos": [
+              0.1729,
+              0.0025,
+              0.0
+            ],
+            "dims": [
+              0.0493,
+              0.0493,
+              0.0493
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              796,
+              538,
+              908,
+              648
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.1927,
+              -0.1685,
+              0.0
+            ],
+            "dims": [
+              0.0425,
+              0.0425,
+              0.0425
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              600,
+              254,
+              660,
+              324
+            ],
+            "visible_fraction": 1.0,
+            "color": "navy",
+            "kind": "cube",
+            "pos": [
+              0.1047,
+              0.1816,
+              0.0
+            ],
+            "dims": [
+              0.0428,
+              0.0428,
+              0.0428
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              604,
+              479,
+              696,
+              589
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.0858,
+              -0.1214,
+              0.0
+            ],
+            "dims": [
+              0.0458,
+              0.0458,
+              0.0458
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1015,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [132, 261, 198, 325], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [205, 297, 280, 380], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [266, 372, 480, 513], \"color\": \"blue\", \"shape\": \"tray\"},\n    {\"box\": [262, 519, 365, 640], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [493, 256, 551, 331], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [661, 248, 741, 331], \"color\": \"olive\", \"shape\": \"cube\"},\n    {\"box\": [658, 331, 743, 433], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [806, 303, 900, 392], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [736, 558, 841, 665], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [900, 493, 1008, 610], \"color\": \"gray\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              268,
+              375,
+              506,
+              512
+            ],
+            "visible_fraction": 1.0,
+            "color": "navy",
+            "kind": "tray",
+            "pos": [
+              -0.0734,
+              -0.0163,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              658,
+              336,
+              744,
+              430
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.1407,
+              0.037,
+              0.0
+            ],
+            "dims": [
+              0.0486,
+              0.0486,
+              0.0486
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              894,
+              496,
+              1007,
+              611
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              0.2619,
+              -0.1384,
+              0.0
+            ],
+            "dims": [
+              0.0465,
+              0.0465,
+              0.0465
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              808,
+              305,
+              899,
+              390
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.2647,
+              0.0869,
+              0.0
+            ],
+            "dims": [
+              0.0467,
+              0.0467,
+              0.0467
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              690,
+              252,
+              768,
+              333
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.185,
+              0.1697,
+              0.0
+            ],
+            "dims": [
+              0.0492,
+              0.0492,
+              0.0492
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              263,
+              521,
+              365,
+              638
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.1052,
+              -0.1591,
+              0.0
+            ],
+            "dims": [
+              0.0459,
+              0.0459,
+              0.0459
+            ]
+          },
+          {
+            "id": "cyl_d4",
+            "bbox": [
+              207,
+              297,
+              277,
+              382
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              -0.2002,
+              0.0974,
+              0.0
+            ],
+            "dims": [
+              0.0467,
+              0.0467,
+              0.0479
+            ]
+          },
+          {
+            "id": "cube_d5",
+            "bbox": [
+              161,
+              263,
+              228,
+              329
+            ],
+            "visible_fraction": 0.889,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.2554,
+              0.1723,
+              0.0
+            ],
+            "dims": [
+              0.0401,
+              0.0401,
+              0.0401
+            ]
+          },
+          {
+            "id": "cube_d6",
+            "bbox": [
+              766,
+              559,
+              869,
+              664
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.1707,
+              -0.1807,
+              0.0
+            ],
+            "dims": [
+              0.0397,
+              0.0397,
+              0.0397
+            ]
+          },
+          {
+            "id": "cube_d7",
+            "bbox": [
+              523,
+              259,
+              576,
+              328
+            ],
+            "visible_fraction": 0.707,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.0375,
+              0.1746,
+              0.0
+            ],
+            "dims": [
+              0.0418,
+              0.0418,
+              0.0418
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1016,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [193, 173, 286, 357], \"color\": \"purple\", \"shape\": \"cylinder\"},\n    {\"box\": [286, 342, 348, 421], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [474, 370, 551, 470], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [551, 276, 603, 366], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [603, 316, 734, 418], \"color\": \"orange\", \"shape\": \"cube\"},\n    {\"box\": [603, 533, 673, 641], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [734, 495, 860, 593], \"color\": \"green\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "cube_top",
+            "bbox": [
+              310,
+              344,
+              376,
+              420
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.116,
+              0.0445,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_bot",
+            "bbox": [
+              697,
+              318,
+              790,
+              416
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cube",
+            "pos": [
+              0.1744,
+              0.0558,
+              0.0
+            ],
+            "dims": [
+              0.052,
+              0.052,
+              0.052
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              224,
+              172,
+              324,
+              357
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cylinder",
+            "pos": [
+              -0.1766,
+              0.1396,
+              0.0
+            ],
+            "dims": [
+              0.0609,
+              0.0609,
+              0.1298
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              816,
+              496,
+              916,
+              592
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.2132,
+              -0.1269,
+              0.0
+            ],
+            "dims": [
+              0.0397,
+              0.0397,
+              0.0397
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              531,
+              373,
+              606,
+              469
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.0435,
+              -0.0085,
+              0.0
+            ],
+            "dims": [
+              0.0473,
+              0.0473,
+              0.0473
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              644,
+              536,
+              732,
+              638
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.1026,
+              -0.1624,
+              0.0
+            ],
+            "dims": [
+              0.0399,
+              0.0399,
+              0.0399
+            ]
+          },
+          {
+            "id": "cyl_d4",
+            "bbox": [
+              595,
+              276,
+              659,
+              366
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              0.0964,
+              0.1194,
+              0.0
+            ],
+            "dims": [
+              0.0459,
+              0.0459,
+              0.0545
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1017,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [119, 268, 243, 477], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [182, 273, 330, 386], \"color\": \"red\", \"shape\": \"tray\"},\n    {\"box\": [338, 385, 400, 490], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [396, 298, 455, 375], \"color\": \"orange\", \"shape\": \"cube\"},\n    {\"box\": [634, 449, 700, 555], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [804, 477, 904, 574], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [240, 548, 310, 658], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [408, 534, 505, 668], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [659, 322, 904, 447], \"color\": \"red\", \"shape\": \"tray\"},\n    {\"box\": [778, 242, 844, 332], \"color\": \"red\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "tray_left",
+            "bbox": [
+              211,
+              276,
+              358,
+              383
+            ],
+            "visible_fraction": 0.636,
+            "color": "red",
+            "kind": "tray",
+            "pos": [
+              -0.2,
+              0.1334,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "tray_right",
+            "bbox": [
+              661,
+              324,
+              904,
+              446
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "tray",
+            "pos": [
+              0.2,
+              0.0544,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_a0",
+            "bbox": [
+              608,
+              452,
+              696,
+              555
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.0904,
+              -0.0929,
+              0.0
+            ],
+            "dims": [
+              0.0449,
+              0.0449,
+              0.0449
+            ]
+          },
+          {
+            "id": "cube_a1",
+            "bbox": [
+              49,
+              565,
+              158,
+              668
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.2172,
+              -0.1841,
+              0.0
+            ],
+            "dims": [
+              0.0388,
+              0.0388,
+              0.0388
+            ]
+          },
+          {
+            "id": "cube_b0",
+            "bbox": [
+              240,
+              550,
+              335,
+              656
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.1181,
+              -0.1748,
+              0.0
+            ],
+            "dims": [
+              0.0407,
+              0.0407,
+              0.0407
+            ]
+          },
+          {
+            "id": "cube_b1",
+            "bbox": [
+              806,
+              479,
+              904,
+              573
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              0.2108,
+              -0.1114,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              406,
+              536,
+              502,
+              666
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.0257,
+              -0.1772,
+              0.0
+            ],
+            "dims": [
+              0.0494,
+              0.0494,
+              0.0494
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              396,
+              300,
+              454,
+              373
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cube",
+            "pos": [
+              -0.0602,
+              0.1073,
+              0.0
+            ],
+            "dims": [
+              0.0412,
+              0.0412,
+              0.0412
+            ]
+          },
+          {
+            "id": "cyl_d2",
+            "bbox": [
+              770,
+              242,
+              844,
+              323
+            ],
+            "visible_fraction": 0.97,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              0.2509,
+              0.1781,
+              0.0
+            ],
+            "dims": [
+              0.0502,
+              0.0502,
+              0.0542
+            ]
+          },
+          {
+            "id": "cyl_d3",
+            "bbox": [
+              118,
+              268,
+              244,
+              477
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              -0.2103,
+              -0.0109,
+              0.0
+            ],
+            "dims": [
+              0.0587,
+              0.0587,
+              0.1263
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              313,
+              387,
+              399,
+              487
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              -0.097,
+              -0.0272,
+              0.0
+            ],
+            "dims": [
+              0.048,
+              0.048,
+              0.048
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1018,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [113, 319, 198, 406], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [296, 378, 371, 463], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [698, 295, 795, 373], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [384, 188, 462, 363], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [527, 243, 638, 486], \"color\": \"orange\", \"shape\": \"cylinder\"},\n    {\"box\": [0, 478, 100, 612], \"color\": \"gray\", \"shape\": \"cylinder\"},\n    {\"box\": [678, 436, 1007, 601], \"color\": \"purple\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "cyl_occ",
+            "bbox": [
+              530,
+              243,
+              638,
+              486
+            ],
+            "visible_fraction": 0.949,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              0.0499,
+              -0.0183,
+              0.0
+            ],
+            "dims": [
+              0.0633,
+              0.0633,
+              0.1469
+            ]
+          },
+          {
+            "id": "tray_1",
+            "bbox": [
+              708,
+              439,
+              1007,
+              598
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "tray",
+            "pos": [
+              0.2133,
+              -0.0924,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_d0",
+            "bbox": [
+              0,
+              479,
+              99,
+              609
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              -0.2661,
+              -0.1367,
+              0.0
+            ],
+            "dims": [
+              0.0474,
+              0.0474,
+              0.058
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              723,
+              297,
+              795,
+              370
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.1986,
+              0.111,
+              0.0
+            ],
+            "dims": [
+              0.0414,
+              0.0414,
+              0.0414
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              268,
+              380,
+              343,
+              462
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.1354,
+              -0.0041,
+              0.0
+            ],
+            "dims": [
+              0.0406,
+              0.0406,
+              0.0406
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              112,
+              321,
+              200,
+              404
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.2577,
+              0.0664,
+              0.0
+            ],
+            "dims": [
+              0.0447,
+              0.0447,
+              0.0447
+            ]
+          },
+          {
+            "id": "cyl_d4",
+            "bbox": [
+              356,
+              187,
+              438,
+              362
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              -0.0811,
+              0.1304,
+              0.0
+            ],
+            "dims": [
+              0.0557,
+              0.0557,
+              0.1224
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1019,
+        "tier": "occluded",
+        "raw": "[\n    {\"box\": [130, 339, 222, 433], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [581, 259, 647, 341], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [650, 349, 733, 441], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [785, 375, 915, 475], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [717, 428, 813, 539], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [654, 527, 760, 648], \"color\": \"olive\", \"shape\": \"cube\"},\n    {\"box\": [820, 544, 935, 659], \"color\": \"orange\", \"shape\": \"cube\"},\n    {\"box\": [689, 267, 915, 384], \"color\": \"red\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              690,
+              271,
+              914,
+              376
+            ],
+            "visible_fraction": 0.938,
+            "color": "red",
+            "kind": "tray",
+            "pos": [
+              0.2357,
+              0.1424,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_anchor",
+            "bbox": [
+              425,
+              278,
+              527,
+              477
+            ],
+            "visible_fraction": 0.966,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              -0.0178,
+              -0.0082,
+              0.0
+            ],
+            "dims": [
+              0.0639,
+              0.0639,
+              0.116
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              131,
+              341,
+              225,
+              431
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.2323,
+              0.0341,
+              0.0
+            ],
+            "dims": [
+              0.0465,
+              0.0465,
+              0.0465
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              582,
+              262,
+              646,
+              339
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.0894,
+              0.1588,
+              0.0
+            ],
+            "dims": [
+              0.0461,
+              0.0461,
+              0.0461
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              680,
+              350,
+              761,
+              438
+            ],
+            "visible_fraction": 0.971,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.1533,
+              0.0256,
+              0.0
+            ],
+            "dims": [
+              0.0448,
+              0.0448,
+              0.0448
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              718,
+              432,
+              816,
+              535
+            ],
+            "visible_fraction": 0.987,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.165,
+              -0.0744,
+              0.0
+            ],
+            "dims": [
+              0.0456,
+              0.0456,
+              0.0456
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              655,
+              528,
+              760,
+              646
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.1124,
+              -0.165,
+              0.0
+            ],
+            "dims": [
+              0.046,
+              0.046,
+              0.046
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              814,
+              376,
+              915,
+              471
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.2444,
+              -0.0112,
+              0.0
+            ],
+            "dims": [
+              0.0464,
+              0.0464,
+              0.0464
+            ]
+          },
+          {
+            "id": "cube_d5",
+            "bbox": [
+              821,
+              548,
+              935,
+              657
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cube",
+            "pos": [
+              0.2056,
+              -0.1746,
+              0.0
+            ],
+            "dims": [
+              0.0418,
+              0.0418,
+              0.0418
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1020,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [147, 283, 230, 369], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [8, 422, 296, 581], \"color\": \"blue\", \"shape\": \"tray\"},\n    {\"box\": [800, 363, 907, 443], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [464, 287, 525, 380], \"color\": \"gray\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              0,
+              424,
+              296,
+              578
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "tray",
+            "pos": [
+              -0.2179,
+              -0.0766,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              797,
+              363,
+              878,
+              440
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.2358,
+              0.0204,
+              0.0
+            ],
+            "dims": [
+              0.0394,
+              0.0394,
+              0.0394
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              146,
+              283,
+              231,
+              365
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.2465,
+              0.1205,
+              0.0
+            ],
+            "dims": [
+              0.047,
+              0.047,
+              0.047
+            ]
+          },
+          {
+            "id": "cyl_d1",
+            "bbox": [
+              461,
+              288,
+              522,
+              378
+            ],
+            "visible_fraction": 0.959,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              -0.0088,
+              0.1022,
+              0.0
+            ],
+            "dims": [
+              0.046,
+              0.046,
+              0.053
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1021,
+        "tier": "clean",
+        "raw": "[{\"box\": [229, 437, 338, 560], \"color\": \"gray\", \"shape\": \"cube\"},\n{\"box\": [747, 305, 822, 382], \"color\": \"red\", \"shape\": \"cube\"},\n{\"box\": [756, 474, 925, 587], \"color\": \"green\", \"shape\": \"cube\"}]",
+        "truth": [
+          {
+            "id": "cube_top",
+            "bbox": [
+              776,
+              306,
+              849,
+              378
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.2378,
+              0.0996,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_bot",
+            "bbox": [
+              228,
+              438,
+              337,
+              558
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.134,
+              -0.0922,
+              0.0
+            ],
+            "dims": [
+              0.052,
+              0.052,
+              0.052
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              810,
+              474,
+              924,
+              583
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.2157,
+              -0.1166,
+              0.0
+            ],
+            "dims": [
+              0.0458,
+              0.0458,
+              0.0458
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1022,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [109, 315, 348, 440], \"color\": \"red\", \"shape\": \"tray\"},\n    {\"box\": [638, 344, 892, 478], \"color\": \"blue\", \"shape\": \"tray\"},\n    {\"box\": [353, 465, 408, 572], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [736, 464, 880, 580], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [114, 417, 208, 516], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [588, 457, 667, 547], \"color\": \"yellow\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_left",
+            "bbox": [
+              108,
+              318,
+              348,
+              437
+            ],
+            "visible_fraction": 0.953,
+            "color": "red",
+            "kind": "tray",
+            "pos": [
+              -0.2,
+              0.0646,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "tray_right",
+            "bbox": [
+              666,
+              345,
+              919,
+              473
+            ],
+            "visible_fraction": 0.963,
+            "color": "blue",
+            "kind": "tray",
+            "pos": [
+              0.2,
+              0.0233,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_a0",
+            "bbox": [
+              142,
+              421,
+              235,
+              514
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.2025,
+              -0.0566,
+              0.0
+            ],
+            "dims": [
+              0.0425,
+              0.0425,
+              0.0425
+            ]
+          },
+          {
+            "id": "cube_a1",
+            "bbox": [
+              645,
+              459,
+              722,
+              546
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1109,
+              -0.0889,
+              0.0
+            ],
+            "dims": [
+              0.0384,
+              0.0384,
+              0.0384
+            ]
+          },
+          {
+            "id": "cube_b0",
+            "bbox": [
+              766,
+              466,
+              879,
+              579
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.1899,
+              -0.112,
+              0.0
+            ],
+            "dims": [
+              0.0478,
+              0.0478,
+              0.0478
+            ]
+          },
+          {
+            "id": "cube_b1",
+            "bbox": [
+              354,
+              468,
+              436,
+              570
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.0645,
+              -0.1065,
+              0.0
+            ],
+            "dims": [
+              0.0435,
+              0.0435,
+              0.0435
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1023,
+        "tier": "clean",
+        "raw": "[{\"box\": [153, 483, 239, 601], \"color\": \"yellow\", \"shape\": \"cube\"},\n{\"box\": [591, 408, 891, 562], \"color\": \"green\", \"shape\": \"tray\"},\n{\"box\": [437, 238, 500, 453], \"color\": \"red\", \"shape\": \"cylinder\"}]",
+        "truth": [
+          {
+            "id": "cyl_occ",
+            "bbox": [
+              436,
+              222,
+              527,
+              452
+            ],
+            "visible_fraction": 0.771,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              -0.014,
+              0.0152,
+              0.0
+            ],
+            "dims": [
+              0.057,
+              0.057,
+              0.1602
+            ]
+          },
+          {
+            "id": "tray_1",
+            "bbox": [
+              618,
+              411,
+              890,
+              560
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "tray",
+            "pos": [
+              0.1552,
+              -0.0607,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              153,
+              484,
+              265,
+              598
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.1715,
+              -0.1284,
+              0.0
+            ],
+            "dims": [
+              0.0471,
+              0.0471,
+              0.0471
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1024,
+        "tier": "clean",
+        "raw": "[\n    {\"box\": [322, 441, 409, 547], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [631, 520, 773, 653], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [677, 314, 919, 436], \"color\": \"yellow\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              677,
+              315,
+              918,
+              434
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "tray",
+            "pos": [
+              0.2144,
+              0.0683,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_anchor",
+            "bbox": [
+              475,
+              183,
+              563,
+              388
+            ],
+            "visible_fraction": 0.634,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              0.0109,
+              0.0977,
+              0.0
+            ],
+            "dims": [
+              0.0637,
+              0.0637,
+              0.1388
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              321,
+              442,
+              407,
+              545
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.0857,
+              -0.0844,
+              0.0
+            ],
+            "dims": [
+              0.0454,
+              0.0454,
+              0.0454
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              658,
+              522,
+              773,
+              650
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.1164,
+              -0.1662,
+              0.0
+            ],
+            "dims": [
+              0.0496,
+              0.0496,
+              0.0496
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1025,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [361, 279, 418, 348], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [641, 245, 819, 350], \"color\": \"red\", \"shape\": \"tray\"},\n    {\"box\": [668, 346, 745, 433], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [733, 407, 828, 506], \"color\": \"olive\", \"shape\": \"cube\"},\n    {\"box\": [282, 451, 378, 566], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [105, 548, 212, 655], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [680, 528, 799, 632], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [533, 429, 617, 550], \"color\": \"orange\", \"shape\": \"cylinder\"},\n    {\"box\": [513, 328, 582, 416], \"color\": \"purple\", \"shape\": \"cylinder\"},\n    {\"box\": [872, 416, 1008, 668], \"color\": \"yellow\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              614,
+              247,
+              818,
+              346
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "tray",
+            "pos": [
+              0.1743,
+              0.1865,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              670,
+              348,
+              745,
+              430
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.1454,
+              0.0341,
+              0.0
+            ],
+            "dims": [
+              0.0424,
+              0.0424,
+              0.0424
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              708,
+              528,
+              802,
+              629
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1416,
+              -0.1556,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cyl_d1",
+            "bbox": [
+              536,
+              427,
+              616,
+              551
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              0.0437,
+              -0.0887,
+              0.0
+            ],
+            "dims": [
+              0.0465,
+              0.0465,
+              0.0602
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              284,
+              452,
+              380,
+              564
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.1033,
+              -0.0992,
+              0.0
+            ],
+            "dims": [
+              0.048,
+              0.048,
+              0.048
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              106,
+              549,
+              211,
+              653
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.1899,
+              -0.1733,
+              0.0
+            ],
+            "dims": [
+              0.0399,
+              0.0399,
+              0.0399
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              363,
+              281,
+              417,
+              345
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              -0.0915,
+              0.1459,
+              0.0
+            ],
+            "dims": [
+              0.038,
+              0.038,
+              0.038
+            ]
+          },
+          {
+            "id": "cube_d5",
+            "bbox": [
+              735,
+              410,
+              827,
+              504
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.1803,
+              -0.046,
+              0.0
+            ],
+            "dims": [
+              0.0437,
+              0.0437,
+              0.0437
+            ]
+          },
+          {
+            "id": "cyl_d6",
+            "bbox": [
+              874,
+              415,
+              1007,
+              668
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cylinder",
+            "pos": [
+              0.2372,
+              -0.1763,
+              0.0
+            ],
+            "dims": [
+              0.0539,
+              0.0539,
+              0.1296
+            ]
+          },
+          {
+            "id": "cyl_d7",
+            "bbox": [
+              517,
+              327,
+              581,
+              419
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cylinder",
+            "pos": [
+              0.0321,
+              0.0487,
+              0.0
+            ],
+            "dims": [
+              0.0449,
+              0.0449,
+              0.0502
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1026,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [98, 298, 223, 509], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [121, 514, 230, 646], \"color\": \"green\", \"shape\": \"cylinder\"},\n    {\"box\": [373, 324, 454, 428], \"color\": \"orange\", \"shape\": \"cube\"},\n    {\"box\": [485, 278, 548, 359], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [624, 405, 696, 493], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [825, 403, 965, 509], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [802, 176, 912, 347], \"color\": \"green\", \"shape\": \"cylinder\"},\n    {\"box\": [403, 397, 526, 682], \"color\": \"blue\", \"shape\": \"cylinder\"}\n]",
+        "truth": [
+          {
+            "id": "cube_top",
+            "bbox": [
+              624,
+              407,
+              697,
+              491
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.1031,
+              -0.0354,
+              0.0
+            ],
+            "dims": [
+              0.04,
+              0.04,
+              0.04
+            ]
+          },
+          {
+            "id": "cube_bot",
+            "bbox": [
+              374,
+              327,
+              454,
+              427
+            ],
+            "visible_fraction": 0.862,
+            "color": "orange",
+            "kind": "cube",
+            "pos": [
+              -0.0633,
+              0.0423,
+              0.0
+            ],
+            "dims": [
+              0.052,
+              0.052,
+              0.052
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              490,
+              282,
+              546,
+              357
+            ],
+            "visible_fraction": 0.909,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.0112,
+              0.1308,
+              0.0
+            ],
+            "dims": [
+              0.0434,
+              0.0434,
+              0.0434
+            ]
+          },
+          {
+            "id": "cyl_d1",
+            "bbox": [
+              396,
+              398,
+              527,
+              682
+            ],
+            "visible_fraction": 1.0,
+            "color": "navy",
+            "kind": "cylinder",
+            "pos": [
+              -0.0202,
+              -0.182,
+              0.0
+            ],
+            "dims": [
+              0.0625,
+              0.0625,
+              0.1414
+            ]
+          },
+          {
+            "id": "cyl_d2",
+            "bbox": [
+              97,
+              300,
+              223,
+              509
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              -0.2148,
+              -0.0463,
+              0.0
+            ],
+            "dims": [
+              0.054,
+              0.054,
+              0.1242
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              853,
+              406,
+              965,
+              508
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cube",
+            "pos": [
+              0.263,
+              -0.048,
+              0.0
+            ],
+            "dims": [
+              0.0473,
+              0.0473,
+              0.0473
+            ]
+          },
+          {
+            "id": "cyl_d5",
+            "bbox": [
+              777,
+              176,
+              883,
+              346
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cylinder",
+            "pos": [
+              0.2574,
+              0.1569,
+              0.0
+            ],
+            "dims": [
+              0.061,
+              0.061,
+              0.1192
+            ]
+          },
+          {
+            "id": "cyl_d6",
+            "bbox": [
+              123,
+              513,
+              229,
+              645
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "cylinder",
+            "pos": [
+              -0.1819,
+              -0.1633,
+              0.0
+            ],
+            "dims": [
+              0.0479,
+              0.0479,
+              0.0546
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1027,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [99, 318, 348, 451], \"color\": \"green\", \"shape\": \"tray\"},\n    {\"box\": [678, 289, 884, 408], \"color\": \"red\", \"shape\": \"tray\"},\n    {\"box\": [437, 330, 476, 416], \"color\": \"blue\", \"shape\": \"cylinder\"},\n    {\"box\": [327, 264, 364, 332], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [478, 269, 516, 353], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [325, 439, 378, 535], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [48, 489, 130, 600], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [304, 564, 364, 674], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [488, 557, 572, 674], \"color\": \"gray\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_left",
+            "bbox": [
+              102,
+              326,
+              346,
+              448
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "tray",
+            "pos": [
+              -0.2,
+              0.0521,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "tray_right",
+            "bbox": [
+              654,
+              294,
+              883,
+              406
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "tray",
+            "pos": [
+              0.2,
+              0.1028,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_a0",
+            "bbox": [
+              517,
+              561,
+              601,
+              674
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              0.0287,
+              -0.1863,
+              0.0
+            ],
+            "dims": [
+              0.0425,
+              0.0425,
+              0.0425
+            ]
+          },
+          {
+            "id": "cube_a1",
+            "bbox": [
+              326,
+              441,
+              404,
+              534
+            ],
+            "visible_fraction": 1.0,
+            "color": "gray",
+            "kind": "cube",
+            "pos": [
+              -0.0866,
+              -0.0763,
+              0.0
+            ],
+            "dims": [
+              0.0415,
+              0.0415,
+              0.0415
+            ]
+          },
+          {
+            "id": "cube_b0",
+            "bbox": [
+              45,
+              493,
+              158,
+              598
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.235,
+              -0.1298,
+              0.0
+            ],
+            "dims": [
+              0.043,
+              0.043,
+              0.043
+            ]
+          },
+          {
+            "id": "cube_b1",
+            "bbox": [
+              305,
+              566,
+              394,
+              673
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              -0.0825,
+              -0.187,
+              0.0
+            ],
+            "dims": [
+              0.0403,
+              0.0403,
+              0.0403
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              453,
+              271,
+              514,
+              351
+            ],
+            "visible_fraction": 0.773,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              -0.0156,
+              0.1409,
+              0.0
+            ],
+            "dims": [
+              0.0471,
+              0.0471,
+              0.0471
+            ]
+          },
+          {
+            "id": "cyl_d1",
+            "bbox": [
+              412,
+              331,
+              474,
+              417
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cylinder",
+            "pos": [
+              -0.044,
+              0.0502,
+              0.0
+            ],
+            "dims": [
+              0.0435,
+              0.0435,
+              0.0469
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              302,
+              266,
+              363,
+              334
+            ],
+            "visible_fraction": 0.917,
+            "color": "navy",
+            "kind": "cube",
+            "pos": [
+              -0.1398,
+              0.1652,
+              0.0
+            ],
+            "dims": [
+              0.0409,
+              0.0409,
+              0.0409
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1028,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [314, 394, 378, 502], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [460, 307, 496, 389], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [474, 536, 559, 651], \"color\": \"yellow\", \"shape\": \"cube\"},\n    {\"box\": [728, 376, 802, 460], \"color\": \"purple\", \"shape\": \"cube\"},\n    {\"box\": [86, 444, 190, 555], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [640, 174, 708, 401], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [238, 274, 308, 358], \"color\": \"orange\", \"shape\": \"cylinder\"},\n    {\"box\": [640, 485, 955, 665], \"color\": \"olive\", \"shape\": \"tray\"}\n]",
+        "truth": [
+          {
+            "id": "cyl_occ",
+            "bbox": [
+              598,
+              174,
+              708,
+              401
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cylinder",
+            "pos": [
+              0.106,
+              0.0816,
+              0.0
+            ],
+            "dims": [
+              0.0665,
+              0.0665,
+              0.1509
+            ]
+          },
+          {
+            "id": "tray_1",
+            "bbox": [
+              643,
+              487,
+              954,
+              664
+            ],
+            "visible_fraction": 1.0,
+            "color": "olive",
+            "kind": "tray",
+            "pos": [
+              0.1636,
+              -0.142,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              316,
+              397,
+              404,
+              500
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              -0.0932,
+              -0.0402,
+              0.0
+            ],
+            "dims": [
+              0.0485,
+              0.0485,
+              0.0485
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              727,
+              379,
+              803,
+              457
+            ],
+            "visible_fraction": 1.0,
+            "color": "purple",
+            "kind": "cube",
+            "pos": [
+              0.1803,
+              0.0002,
+              0.0
+            ],
+            "dims": [
+              0.0388,
+              0.0388,
+              0.0388
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              476,
+              538,
+              558,
+              650
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              0.007,
+              -0.1691,
+              0.0
+            ],
+            "dims": [
+              0.0432,
+              0.0432,
+              0.0432
+            ]
+          },
+          {
+            "id": "cyl_d3",
+            "bbox": [
+              239,
+              274,
+              309,
+              357
+            ],
+            "visible_fraction": 1.0,
+            "color": "orange",
+            "kind": "cylinder",
+            "pos": [
+              -0.1825,
+              0.1337,
+              0.0
+            ],
+            "dims": [
+              0.0493,
+              0.0493,
+              0.0479
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              115,
+              446,
+              224,
+              553
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              -0.2053,
+              -0.0904,
+              0.0
+            ],
+            "dims": [
+              0.0466,
+              0.0466,
+              0.0466
+            ]
+          },
+          {
+            "id": "cube_d5",
+            "bbox": [
+              434,
+              311,
+              492,
+              387
+            ],
+            "visible_fraction": 1.0,
+            "color": "navy",
+            "kind": "cube",
+            "pos": [
+              -0.0299,
+              0.0879,
+              0.0
+            ],
+            "dims": [
+              0.0421,
+              0.0421,
+              0.0421
+            ]
+          },
+          {
+            "id": "cyl_d6",
+            "bbox": [
+              468,
+              245,
+              525,
+              321
+            ],
+            "visible_fraction": 0.716,
+            "color": "gray",
+            "kind": "cylinder",
+            "pos": [
+              -0.0068,
+              0.1896,
+              0.0
+            ],
+            "dims": [
+              0.0485,
+              0.0485,
+              0.0588
+            ]
+          }
+        ]
+      },
+      {
+        "seed": 1029,
+        "tier": "clutter",
+        "raw": "[\n    {\"box\": [383, 186, 449, 390], \"color\": \"red\", \"shape\": \"cylinder\"},\n    {\"box\": [449, 199, 544, 308], \"color\": \"gray\", \"shape\": \"cube\"},\n    {\"box\": [544, 259, 608, 338], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [528, 325, 583, 399], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [626, 301, 860, 421], \"color\": \"green\", \"shape\": \"tray\"},\n    {\"box\": [615, 399, 664, 491], \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box\": [813, 415, 934, 504], \"color\": \"blue\", \"shape\": \"cube\"},\n    {\"box\": [804, 554, 917, 665], \"color\": \"green\", \"shape\": \"cube\"},\n    {\"box\": [43, 513, 144, 639], \"color\": \"yellow\", \"shape\": \"cube\"}\n]",
+        "truth": [
+          {
+            "id": "tray_1",
+            "bbox": [
+              655,
+              303,
+              887,
+              417
+            ],
+            "visible_fraction": 0.987,
+            "color": "green",
+            "kind": "tray",
+            "pos": [
+              0.199,
+              0.0883,
+              0.0
+            ],
+            "dims": [
+              0.15,
+              0.11,
+              0.03
+            ]
+          },
+          {
+            "id": "cyl_anchor",
+            "bbox": [
+              384,
+              186,
+              472,
+              391
+            ],
+            "visible_fraction": 0.842,
+            "color": "red",
+            "kind": "cylinder",
+            "pos": [
+              -0.0542,
+              0.0918,
+              0.0
+            ],
+            "dims": [
+              0.0589,
+              0.0589,
+              0.1391
+            ]
+          },
+          {
+            "id": "cube_1",
+            "bbox": [
+              43,
+              514,
+              174,
+              637
+            ],
+            "visible_fraction": 1.0,
+            "color": "yellow",
+            "kind": "cube",
+            "pos": [
+              -0.2208,
+              -0.1575,
+              0.0
+            ],
+            "dims": [
+              0.0483,
+              0.0483,
+              0.0483
+            ]
+          },
+          {
+            "id": "cube_d0",
+            "bbox": [
+              556,
+              326,
+              612,
+              396
+            ],
+            "visible_fraction": 1.0,
+            "color": "red",
+            "kind": "cube",
+            "pos": [
+              0.0601,
+              0.0735,
+              0.0
+            ],
+            "dims": [
+              0.0382,
+              0.0382,
+              0.0382
+            ]
+          },
+          {
+            "id": "cube_d1",
+            "bbox": [
+              617,
+              401,
+              693,
+              489
+            ],
+            "visible_fraction": 1.0,
+            "color": "crimson",
+            "kind": "cube",
+            "pos": [
+              0.0998,
+              -0.0324,
+              0.0
+            ],
+            "dims": [
+              0.0419,
+              0.0419,
+              0.0419
+            ]
+          },
+          {
+            "id": "cube_d2",
+            "bbox": [
+              840,
+              416,
+              933,
+              502
+            ],
+            "visible_fraction": 1.0,
+            "color": "blue",
+            "kind": "cube",
+            "pos": [
+              0.2501,
+              -0.0458,
+              0.0
+            ],
+            "dims": [
+              0.0402,
+              0.0402,
+              0.0402
+            ]
+          },
+          {
+            "id": "cube_d3",
+            "bbox": [
+              806,
+              555,
+              917,
+              663
+            ],
+            "visible_fraction": 1.0,
+            "color": "green",
+            "kind": "cube",
+            "pos": [
+              0.1951,
+              -0.1796,
+              0.0
+            ],
+            "dims": [
+              0.041,
+              0.041,
+              0.041
+            ]
+          },
+          {
+            "id": "cube_d4",
+            "bbox": [
+              550,
+              262,
+              605,
+              331
+            ],
+            "visible_fraction": 0.888,
+            "color": "olive",
+            "kind": "cube",
+            "pos": [
+              0.0605,
+              0.1697,
+              0.0
+            ],
+            "dims": [
+              0.0419,
+              0.0419,
+              0.0419
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

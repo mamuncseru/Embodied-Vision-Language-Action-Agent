@@ -32,6 +32,7 @@ RESTRICTED = [
     "control/skills.py",
     "perception/vlm.py",
     "perception/cv_baseline.py",
+    "perception/hybrid.py",
     "planner/llm.py",
     "planner/scripted.py",
     "planner/reactive.py",
@@ -47,6 +48,8 @@ ALLOWED_GROUND_TRUTH_READERS = {
     "sim/tasks.py": "generates and verifies episodes",
     "perception/oracle.py": "the perfect-perception ceiling, by construction",
     "perception/scoring.py": "measures percept error against truth",
+    "perception/noisy.py": ("degrades ground truth by a measured error model -- "
+                            "a simulation of a vision system, never a headline arm"),
     "planner/oracle_probe.py": "ground-truth solvability probe, never an agent",
     "attribution.py": "runs counterfactual replays",
     "runner.py": "owns the environment and checks the goal",

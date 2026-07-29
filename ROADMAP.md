@@ -27,8 +27,8 @@ that is the deliverable.
 | --- | --- | --- |
 | Compute | Slurm `gpu` partition — `nedc_[006,007,008,012]` idle, 4× A40 48GB | Same cluster as the sibling projects. One A40 holds a 7B VLM in bf16 with room for the planner LLM alongside |
 | Simulator | **Custom 3D tabletop with a software rasterizer** (numpy + PIL), not MuJoCo / MiniGrid / AI2-THOR | Nothing is installed, the node is headless, and — more importantly — attribution *requires* a ground-truth scene graph and controllable perceptual difficulty. See "Why a custom simulator" |
-| Rendering | Perspective camera, painter's-algorithm depth sort, Lambertian shading, cast shadows, sensor noise | Occlusion has to be **real** — a tall cylinder must actually hide the block behind it — or the perception failures we measure are synthetic and the whole result is circular |
-| Vision model | `Qwen2.5-VL-7B-Instruct`, chosen by Phase 0 measurement against `Qwen2.5-VL-3B` and a cv2 baseline | If no VLM parses these scenes above the classical-CV floor, the premise is falsified on day one. Better to learn that first |
+| Rendering | Perspective camera, painter's-algorithm depth sort, Lambertian shading, cast shadows, sensor noise, at **1008×784** | Occlusion has to be **real** — a tall cylinder must actually hide the block behind it — or the perception failures we measure are synthetic and the whole result is circular. The resolution is set by measurement, not taste; see below |
+| Vision model | `Qwen2.5-VL-7B-Instruct`, confirmed by Phase 0 measurement: F1 0.969, position error 17mm against a 12.5mm ceiling | If no VLM parsed these scenes above the classical-CV floor, the premise would be falsified on day one. It clears it — but only at adequate resolution |
 | Planner LLM | `Qwen2.5-7B-Instruct`, separate from the VLM | Decoupling is what makes attribution possible at all. A monolithic VLA is run as an *ablation*, not the headline |
 | Backends | Mock-first (deterministic, offline) behind one interface, real `hf` backend, `anthropic` stubbed | No API key on this host, and tests must run with no GPU and no network |
 | Action space | Bounded low-level deltas + gripper toggle, **not** symbolic `pick(red_block)` | Symbolic actions hide the failure mode that matters most: a mislocalized percept produces a grasp that misses. That must be able to happen |
@@ -157,11 +157,11 @@ model is simply unfit and no attribution result is interpretable.
 
 ## Phases
 
-- [x] **Phase 0 — Scaffold, simulator & probe.** Repo, this roadmap, the
+- [x] **Phase 0 — Scaffold, simulator & probe.** *Done.* Repo, this roadmap, the
       tabletop scene graph, the rasterizer, task generator, exact goal
       predicates. Then measure on the A40: can `Qwen2.5-VL` parse these frames
       into structured scenes above the cv2 floor? Pick the vision model from the
-      measurement. *In progress.*
+      measurement.
 - [ ] **Phase 1 — Core runtime.** `Percept` / `Action` schemas, `LLMBackend` and
       `VLMBackend` (`mock` / `hf` / `anthropic`), `CallLedger`, the episode
       runner, JSONL trajectory logging with every frame, percept, plan, and
@@ -182,6 +182,18 @@ model is simply unfit and no attribution result is interpretable.
       with the failure reason fed back into the prompt. Replan budget is a
       compute knob; **no-replan is a headline ablation** — if replanning does not
       pay for itself, that gets reported.
+
+      One finding from Phase 0 shapes this phase and deserves stating up front:
+      **perception here is deterministic, so replanning alone cannot fix a
+      localisation error.** Re-perceiving an unchanged scene reproduces the same
+      estimate, the grasp misses in exactly the same place, and the loop burns
+      its budget converging on nothing. The camera does see the arm move between
+      attempts, which perturbs things slightly, but that is a weak effect to
+      rely on. Real manipulators handle this with a local search or force
+      feedback, so the control layer gets a bounded **grasp-recovery** behaviour
+      — and it is run as an ablation, reporting how much closed-loop recovery
+      buys over open-loop execution, rather than quietly engineering the success
+      rate upward.
 - [ ] **Phase 5 — Attribution.** The counterfactual replay engine, the derived
       taxonomy, and per-step direct perception scoring. Agreement between the
       causal and correlational measures is itself reported.
@@ -226,6 +238,50 @@ number is reported with a CI, `--n-episodes` is a flag, and a 100-episode run
 (seeds 2000–2099) is included as a secondary table where the compute allows. The
 20-episode result is the deliverable; the wider run is there so the reader can
 see which conclusions actually survive.
+
+## What the probe actually found
+
+Phase 0's go/no-go measurement, on 30 val episodes with Qwen2.5-VL-7B on an
+A40. It changed two design decisions, and the second one nearly went the wrong
+way.
+
+| Arm | F1 | Colour | Shape | Position error | Beyond grasp tol |
+| --- | --- | --- | --- | --- | --- |
+| `geometric_ceiling` | 1.000 | 1.000 | 1.000 | 12.5mm | 7% |
+| `cv` floor | 0.852 | 0.639 | 0.806 | 14.9mm | 12% |
+| `vlm` @ 504×392 | 0.884 | 0.840 | 0.989 | **43.0mm** | **77%** |
+| **`vlm` @ 1008×784** | **0.969** | **0.877** | **1.000** | **17.0mm** | **12%** |
+
+**Resolution, not the model, was the binding constraint.** At 504×392 objects
+are only ~40px across, Qwen2.5-VL's boxes average 0.54 IoU against ground
+truth, and the resulting 43mm of position error would have missed 77% of
+grasps — every episode failing for the same reason, with no signal left for the
+attribution experiment to measure. Doubling the render resolution took the same
+model on the same scenes to 17mm, near the 12.5mm geometric ceiling, for 8%
+more inference time (8.6 → 9.3 s/frame).
+
+Before finding that, the boring explanations were ruled out: box-scale
+diagnostics showed implied scale ≈1.0 (so not a normalised-coordinate bug),
+zero parse failures, clean JSON. And eight box→table geometry rules were swept
+offline — the existing half-width correction is already optimal, and debiasing
+the boxes despite a clear +5 to +10px systematic skew makes it *worse* (39.5%
+vs 50.6% within tolerance). That avenue is closed by measurement, not assumed.
+
+**The near-miss is worth recording.** The 504×392 numbers supported a tidy
+story — "VLMs know *what*, classical CV knows *where*" — and a `HybridPerception`
+arm was built on it that beat the VLM on every axis at once (F1 0.889, position
+23.9mm). The story was an artefact of under-resolution. The hybrid survives as
+an ablation, and it is genuinely the right architecture when resolution is
+constrained, but it is not the headline and the what/where split is not a law.
+The general lesson: *before concluding a model cannot do something, check it was
+given enough pixels to do it with.*
+
+One methodological note on the hybrid: its two guards were swept on **val**,
+which is what val is for. Its first version halved position error while
+*losing* colour accuracy (0.840 → 0.713), because a snap could relocate a
+correctly-labelled detection onto a neighbouring object. A snap must refine, not
+relocate — the colour-group guard is what fixes it, and the distance threshold
+merely trades position error against recall.
 
 ## The fourth arm: the geometric ceiling
 
