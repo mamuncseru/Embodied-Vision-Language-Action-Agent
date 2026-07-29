@@ -1,0 +1,11 @@
+numpy>=1.24
+pillow>=10.0
+opencv-python>=4.8
+scipy>=1.10
+pyyaml>=6.0
+matplotlib>=3.7
+# the hf backend only; mock backend and all tests run without these
+torch>=2.2
+transformers>=4.49
+accelerate>=0.30
+huggingface_hub>=0.20
