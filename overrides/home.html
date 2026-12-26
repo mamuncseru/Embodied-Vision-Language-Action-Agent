@@ -1,0 +1,237 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+  /* Landing page only: let the sections run edge to edge. */
+  .md-content__inner { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .md-content__inner::before { display: none; }
+  .md-main__inner.md-grid { margin-top: 0 !important; max-width: 100% !important; }
+  .md-content { max-width: 100% !important; }
+</style>
+
+{# ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-hero">
+  <div class="ag-hero__inner">
+    <div>
+      <span class="ag-badge">Research benchmark</span>
+      <span class="ag-badge ag-badge--wip">Work in progress</span>
+      <h1>When a VLA agent fails,<br><em>was it the eyes or the brain?</em></h1>
+      <p class="ag-hero__sub">
+        A perceive–plan–act agent on a rendered 3D tabletop parses camera frames
+        with a VLM, plans with an LLM, and executes bounded low-level motor
+        actions. Every failed episode is replayed from the same seed with
+        components swapped so the cause is measured, not guessed.
+      </p>
+      <div class="ag-hero__actions">
+        <a href="getting-started/" class="ag-btn ag-btn--primary">Get started →</a>
+        <a href="results/" class="ag-btn ag-btn--outline">See the results</a>
+      </div>
+    </div>
+    <div class="ag-hero__code">
+      <div class="ag-window">
+        <div class="ag-window__bar">
+          <span class="ag-window__dot"></span><span class="ag-window__dot"></span><span class="ag-window__dot"></span>
+          <span class="ag-window__title">python3 bench/probe.py · 30 val episodes · A40</span>
+        </div>
+<pre><span class="cm"># Phase 0 probe: Qwen2.5-VL-7B vs CV floor &amp; geometric ceiling</span>
+<span class="kw">arm                F1    col   shp    err     &gt;30mm</span>
+geometric_ceiling <span class="num">1.000</span> 1.000 1.000  12.96mm   9.3%
+cv floor          <span class="num">0.809</span> 0.595 0.763  15.31mm  14.2%
+<span class="lo">vlm @ 504x392     <span class="bad">0.884</span> 0.840 0.989  42.96mm  77.0%</span><span class="hl">vlm @ 1008x784    <span class="ok">0.969</span> 0.877 1.000  17.02mm  12.2%</span>
+<span class="cm"># doubling render resolution cut position error 2.5x</span>
+<span class="cm"># for 8% more inference time (258s -&gt; 280s).</span>
+<span class="cm"># ceiling arm oracle+scripted: 20/20 on test split.</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   THE QUESTION
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">The question</div>
+    <h2>Can we measure what broke instead of narrating it?</h2>
+    <div class="ag-question">
+      When a vision-language-action agent fails, what actually broke — the eyes
+      or the brain? And is that attribution something we can measure rather
+      than guess?
+    </div>
+    <p class="ag-section__desc">
+      A correct plan built on a hallucinated scene and a wrong plan built on a
+      correct scene look identical in a trajectory log: in both cases the arm
+      goes to the wrong place. Rather than asking an LLM judge to invent an
+      explanation, the runner replays each failed seed with
+      <strong>oracle perception</strong> (run B) and then with a
+      <strong>scripted planner</strong> (run C), reading the cause directly
+      off which swap rescues the episode.
+    </p>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   DESIGN PRINCIPLES
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Design principles</div>
+    <h2>Four contracts, enforced in code</h2>
+    <p class="ag-section__desc">
+      An attribution split is only as honest as the isolation it is measured
+      under. These rules are verified by the test suite rather than left to
+      convention.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-card__icon">🔒</div>
+        <h3>Perception isolation</h3>
+        <p>No perception, planner, or control module may import
+          <code>evla.sim.scene</code> or <code>evla.sim.tasks</code>.
+          <code>tests/test_contracts.py</code> walks the AST import graph and
+          fails if one does.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🔁</div>
+        <h3>Counterfactual replay</h3>
+        <p>Failed episodes are re-run from the same seed with components swapped
+          one at a time: oracle eyes fix <em>perception</em>, oracle eyes plus
+          scripted plan fix <em>planning</em>, else <em>control/env</em>.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🦾</div>
+        <h3>Low-level motor actions</h3>
+        <p>The environment accepts bounded Cartesian deltas and kinematic
+          <code>grasp()</code> with a 30mm tolerance, not symbolic
+          <code>pick(red_cube)</code> — so localisation error becomes a real
+          missed grasp.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🧾</div>
+        <h3>Shared compute ledger</h3>
+        <p>Every VLM and LLM call is charged to one <code>CallLedger</code>
+          tagged by purpose (<code>perceive</code>, <code>plan</code>,
+          <code>replan</code>) so replanning cost is measured alongside success.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   FINDINGS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">What the numbers say</div>
+    <h2>Resolution was the binding constraint; full GPU benchmark is next</h2>
+    <p class="ag-section__desc">
+      Phase 0 probe on 30 <code>val</code> episodes (<code>Qwen2.5-VL-7B</code>
+      on an A40) and ceiling verification on the 20 held-out <code>test</code>
+      episodes. Full tables are on the <a href="results/">results page</a>.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-stat">43.0 <small>→ 17.0mm</small></div>
+        <h3>Doubling render resolution</h3>
+        <p>Moving from 504×392 to 1008×784 cut VLM position error by 2.5× and
+          dropped grasps beyond the 30mm tolerance from 77.0% to 12.2% for 8%
+          more inference time.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">0.969 <small>F1</small></div>
+        <h3>VLM clears the CV floor</h3>
+        <p>At 1008×784, <code>Qwen2.5-VL-7B</code> reaches 0.969 F1, 0.877
+          colour accuracy and 1.000 shape accuracy versus the CV floor's 0.809
+          F1 and 0.595 colour.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">12.96 <small>mm</small></div>
+        <h3>Geometric ceiling floor</h3>
+        <p>Even with perfect 2D boxes, un-projecting onto the table plane leaves
+          12.96mm mean error. Reporting this arm keeps pipeline error separate
+          from model error.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">20 / 20</div>
+        <h3>Test-split planning ceiling</h3>
+        <p><code>oracle+scripted</code> solves all 20 held-out <code>test</code>
+          episodes across all five tasks and three tiers (mean 56.5 steps, 0.2
+          replans).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   TUTORIALS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Learn by doing</div>
+    <h2>Tutorials</h2>
+    <p class="ag-section__desc">Every tutorial runs on a laptop CPU with no model download.</p>
+    <div class="ag-grid">
+      <a href="tutorials/tabletop/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 01</div><h3>Meet the tabletop</h3></div>
+        <div class="ag-tut__body">
+          <p>Generate deterministic episodes across tasks and tiers, render a
+            frame, and step the low-level motor environment.</p>
+          <div class="ag-tags"><span class="ag-tag">Environment</span><span class="ag-tag">CPU</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/perception/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 02</div><h3>Perception arms and scoring</h3></div>
+        <div class="ag-tut__body">
+          <p>Compare oracle, geometric ceiling, and OpenCV perception with
+            Hungarian matching and position-error scoring.</p>
+          <div class="ag-tags"><span class="ag-tag">Perception</span><span class="ag-tag">CPU</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/closed-loop/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 03</div><h3>Closing the loop</h3></div>
+        <div class="ag-tut__body">
+          <p>Run the perceive–plan–act runner, see why occluded search needs
+            replanning, and compare grasp recovery on vs off.</p>
+          <div class="ag-tags"><span class="ag-tag">Control</span><span class="ag-tag">CPU</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/attribution/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 04</div><h3>Attributing a failure</h3></div>
+        <div class="ag-tut__body">
+          <p>Run the counterfactual replay ladder on noisy perception and a
+            keyword planner, and inspect causal vs correlational scores.</p>
+          <div class="ag-tags"><span class="ag-tag">Attribution</span><span class="ag-tag">CPU</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   QUICK START
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Quick start</div>
+    <h2>From clone to first attributed run in two minutes</h2>
+    <p class="ag-section__desc">The simulator, software rasterizer, CV floor, scripted ceiling, attribution engine and test suite need no GPU.</p>
+    <div class="ag-steps">
+      <div class="ag-step"><div class="ag-step__num">01</div><h4>Clone</h4>
+        <p><code>git clone https://github.com/mamuncseru/Embodied-Vision-Language-Action-Agent</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">02</div><h4>Install</h4>
+        <p><code>pip install -r requirements.txt</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">03</div><h4>Verify</h4>
+        <p><code>pytest</code>, 85 passed (1 skipped) including AST import-graph contracts</p></div>
+      <div class="ag-step"><div class="ag-step__num">04</div><h4>Run the ceiling</h4>
+        <p><code>PYTHONPATH=src python3 -m evla.cli run --arm oracle+scripted --split test</code></p></div>
+    </div>
+    <a href="getting-started/" class="ag-btn ag-btn--primary">Read the full guide →</a>
+  </div>
+</section>
+{% endblock %}

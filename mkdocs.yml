@@ -1,0 +1,97 @@
+site_name: Embodied Vision-Language-Action Agent
+site_description: >-
+  A perceive-plan-act agent on a rendered 3D tabletop, built so that every
+  failed episode can be attributed to perception or planning by
+  counterfactual replay rather than by opinion.
+site_url: https://mamuncseru.github.io/Embodied-Vision-Language-Action-Agent/
+repo_url: https://github.com/mamuncseru/Embodied-Vision-Language-Action-Agent
+repo_name: mamuncseru/Embodied-Vision-Language-Action-Agent
+edit_uri: ""
+copyright: Research project · work in progress
+
+theme:
+  name: material
+  custom_dir: overrides
+  palette:
+    - scheme: default
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mamuncseru/Embodied-Vision-Language-Action-Agent
+  generator: false
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - End-to-End Guide: end-to-end.md
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - "01 · Meet the tabletop": tutorials/tabletop.md
+      - "02 · Perception arms and scoring": tutorials/perception.md
+      - "03 · Closing the loop": tutorials/closed-loop.md
+      - "04 · Attributing a failure": tutorials/attribution.md
+  - Concepts: concepts.md
+  - Guides:
+      - Running the real models: guides/real-models.md
+      - Adding a perception or planner arm: guides/new-arm.md
+      - Running on a GPU cluster: guides/cluster.md
+  - Results: results.md
+  - Roadmap: roadmap.md
+  - Source ↗: https://github.com/mamuncseru/Embodied-Vision-Language-Action-Agent

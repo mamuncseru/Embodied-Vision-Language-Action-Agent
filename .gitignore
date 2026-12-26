@@ -13,3 +13,10 @@ bench/*.log
 bench/*.png
 assets/*.png
 scratch/
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+
+# MkDocs output
+site/
