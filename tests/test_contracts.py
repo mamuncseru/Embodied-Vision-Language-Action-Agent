@@ -53,6 +53,8 @@ ALLOWED_GROUND_TRUTH_READERS = {
     "planner/oracle_probe.py": "ground-truth solvability probe, never an agent",
     "attribution.py": "runs counterfactual replays",
     "runner.py": "owns the environment and checks the goal",
+    "cli.py": "constructs episodes; it is the harness, not part of any agent",
+    "report.py": "renders results, including ground-truth frames for the gallery",
 }
 
 FORBIDDEN_MODULES = {"evla.sim.scene", "evla.sim.tasks"}
